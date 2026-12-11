@@ -1,4 +1,4 @@
-const CACHE_NAME = "baktus-elect-pwa-v1";
+const CACHE_NAME = "baktus-elect-pwa-v2";
 const BASE = "/baktuselect-serv/";
 const APP_SHELL = [
   BASE,
@@ -18,36 +18,40 @@ self.addEventListener("install", event => {
 
 self.addEventListener("activate", event => {
   event.waitUntil(
-    caches.keys().then(keys => Promise.all(keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key))))
+    caches.keys().then(keys => Promise.all(
+      keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key))
+    ))
   );
   self.clients.claim();
 });
 
 self.addEventListener("fetch", event => {
-  const req = event.request;
-  const url = new URL(req.url);
-  if (req.method !== "GET" || url.origin !== self.location.origin) return;
+  const request = event.request;
+  const url = new URL(request.url);
+  if (request.method !== "GET" || url.origin !== self.location.origin) return;
+  if (!url.pathname.startsWith(BASE)) return;
 
-  if (req.mode === "navigate") {
+  const isAppCode = /\/(app\.js|app\.css|supabase-config\.js|index\.html|sw\.js)$/.test(url.pathname);
+  if (request.mode === "navigate" || isAppCode) {
     event.respondWith(
-      fetch(req).then(response => {
-        const copy = response.clone();
-        caches.open(CACHE_NAME).then(cache => cache.put(BASE + "index.html", copy));
+      fetch(request).then(response => {
+        if (response && response.ok) {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
+        }
         return response;
-      }).catch(() => caches.match(BASE + "index.html"))
+      }).catch(() => caches.match(request).then(cached => cached || caches.match(BASE + "index.html")))
     );
     return;
   }
 
-  if (url.pathname.startsWith(BASE)) {
-    event.respondWith(
-      caches.match(req).then(cached => cached || fetch(req).then(response => {
-        if (response.ok) {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then(cache => cache.put(req, copy));
-        }
-        return response;
-      }))
-    );
-  }
+  event.respondWith(
+    caches.match(request).then(cached => cached || fetch(request).then(response => {
+      if (response && response.ok) {
+        const copy = response.clone();
+        caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
+      }
+      return response;
+    }))
+  );
 });
