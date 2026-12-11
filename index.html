@@ -2,11 +2,23 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#171a1d"><meta name="description" content="Application officielle BAKTUS ÉLECT SARLU">
+<meta name="theme-color" content="#202b35"><meta name="description" content="Application officielle BAKTUS ÉLECT SARLU">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="/baktuselect-serv/manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="/baktuselect-serv/icons/icon-192.png">
+<link rel="apple-touch-icon" href="/baktuselect-serv/icons/icon-192.png">
 <title>BAKTUS ÉLECT — Application</title>
 <link rel="stylesheet" href="app.css">
 <script src="supabase-config.js"></script>
 <script defer src="app.js"></script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/baktuselect-serv/sw.js")
+      .catch(error => console.error("Service worker BAKTUS:", error));
+  });
+}
+</script>
 </head>
 <body>
 <header class="top"><a class="brand" href="#home"><span class="brand-mark">B</span><span>BAKTUS <b>ÉLECT</b><small>SARLU · APPLICATION OFFICIELLE</small></span></a><div class="top-actions"><span id="connection" class="status">Vérification…</span><button id="loginOpen" class="btn btn-outline">Connexion</button><button id="logout" class="btn btn-outline hidden">Déconnexion</button></div></header>

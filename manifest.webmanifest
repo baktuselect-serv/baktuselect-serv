@@ -1,0 +1,27 @@
+{
+  "id": "/baktuselect-serv/",
+  "name": "BAKTUS ÉLECT SARLU",
+  "short_name": "BAKTUS ÉLECT",
+  "description": "Application officielle BAKTUS ÉLECT SARLU",
+  "lang": "fr-CD",
+  "start_url": "/baktuselect-serv/",
+  "scope": "/baktuselect-serv/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f6f5f1",
+  "theme_color": "#202b35",
+  "icons": [
+    {
+      "src": "/baktuselect-serv/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/baktuselect-serv/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+BAKTUS ÉLECT — Installation PWA
+Contenu :
+- index.html : version avec déclaration PWA et enregistrement du service worker
+- manifest.webmanifest
+- sw.js
+- icons/icon-192.png et icons/icon-512.png
+
+IMPORTANT :
+1. Dans GitHub, remplacer index.html par celui de ce dossier.
+2. Ajouter manifest.webmanifest à la racine du dépôt.
+3. Ajouter sw.js à la racine du dépôt.
+4. Créer le dossier icons et y ajouter les deux PNG.
+5. Ne pas remplacer app.js, app.css ou supabase-config.js.
+6. Commit sur la branche main.
+7. Attendre le déploiement GitHub Pages, puis ouvrir https://baktuselect-serv.github.io/baktuselect-serv/ dans Chrome Android.
+8. Menu ⋮ de Chrome > Installer l'application (ou Ajouter à l'écran d'accueil).
+
+Les icônes fournies sont une icône d'application provisoire à base des initiales BE, pas le logo officiel. Pour utiliser le logo officiel sans le modifier, fournir le fichier du logo afin de créer les deux tailles d'icône à partir de celui-ci.
+
+Cette PWA permet l'installation depuis le navigateur. Elle ne publie pas automatiquement l'application sur Google Play Store.
