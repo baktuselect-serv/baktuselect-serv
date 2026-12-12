@@ -19,6 +19,24 @@ if ("serviceWorker" in navigator) {
   });
 }
 </script>
+<style>
+#welcomeGate{display:none;position:fixed;inset:0;z-index:100000;background:linear-gradient(145deg,#17232d,#293945);color:#fff;padding:24px;overflow:auto;place-items:center}
+#welcomeGate.show{display:grid}
+.welcome-panel{width:min(540px,100%);text-align:center;padding:35px 24px}
+.welcome-brand{font-weight:900;letter-spacing:.16em;font-size:19px}
+.welcome-brand b{color:#d7bd80}
+.welcome-mark{width:76px;height:76px;border:1px solid #d7bd80;border-radius:50%;display:grid;place-items:center;margin:28px auto 22px;color:#d7bd80;font: bold 36px Georgia}
+.welcome-panel .eyebrow{color:#d7bd80}
+.welcome-panel h1{font-size:clamp(34px,8vw,48px);line-height:1.05;margin:14px 0}
+.welcome-panel>p{color:#c6cdd1;max-width:410px;margin:0 auto 28px}
+.welcome-actions{display:grid;gap:12px;max-width:360px;margin:0 auto}
+.welcome-actions button{min-height:52px;border-radius:999px;border:1px solid #d7bd80;font-weight:800;font-size:14px;cursor:pointer}
+#welcomeClient{background:#d7bd80;color:#1b2730}
+#welcomeDirector{background:transparent;color:#fff}
+.welcome-foot{font-size:10px;color:#aeb8bf;margin-top:28px;letter-spacing:.08em}
+body.welcome-open{overflow:hidden}
+@media(max-width:480px){.welcome-panel{padding:22px 8px}}
+</style>
 </head>
 <body>
 <header class="top"><a class="brand" href="#home"><span class="brand-mark">B</span><span>BAKTUS <b>ÉLECT</b><small>SARLU · APPLICATION OFFICIELLE</small></span></a><div class="top-actions"><span id="connection" class="status">Vérification…</span><button id="loginOpen" class="btn btn-outline">Connexion</button><button id="logout" class="btn btn-outline hidden">Déconnexion</button></div></header>
@@ -35,4 +53,79 @@ if ("serviceWorker" in navigator) {
 </main>
 <footer><div class="footer-brand">BAKTUS <b>ÉLECT</b> <small>SARLU</small></div><p>Entreprise de réalisation, d’installation, de mise en service et de maintenance de solutions électriques et techniques.</p><div class="footer-bottom"><span>© <span id="year"></span> BAKTUS ÉLECT SARLU</span><span>Kinshasa · République démocratique du Congo</span></div></footer>
 <div id="loginModal" class="modal" aria-hidden="true"><div class="modal-card"><button id="loginClose" class="modal-close" aria-label="Fermer">×</button><span class="eyebrow">ESPACE SÉCURISÉ</span><h2 id="authTitle">Connexion</h2><p id="authIntro">Connectez-vous à votre compte BAKTUS.</p><form id="loginForm"><label id="registerNameField" class="hidden">Nom complet<input id="registerName" type="text" autocomplete="name" placeholder="Votre nom complet"></label><label id="registerPhoneField" class="hidden">Téléphone (facultatif)<input id="registerPhone" type="tel" autocomplete="tel" placeholder="+243…"></label><label>Adresse e-mail<input id="email" type="email" autocomplete="username" required placeholder="nom@exemple.com"></label><label>Mot de passe<input id="password" type="password" autocomplete="current-password" required minlength="8" placeholder="8 caractères minimum"></label><button id="authSubmit" class="btn btn-gold" type="submit">Se connecter</button><button id="authModeToggle" class="text-link" type="button">Créer un compte client</button><p id="loginMessage" class="message" role="status"></p></form></div></div>
-</body></html>
+
+<div id="welcomeGate" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
+  <div class="welcome-panel">
+    <div class="welcome-brand">BAKTUS <b>ÉLECT</b></div>
+    <div class="welcome-mark">BE</div>
+    <span class="eyebrow">APPLICATION OFFICIELLE · SARLU</span>
+    <h1 id="welcomeTitle">Bienvenue chez BAKTUS ÉLECT</h1>
+    <p>Veuillez choisir votre espace pour continuer. La création d’un compte est réservée aux clients.</p>
+    <div class="welcome-actions">
+      <button id="welcomeClient">ESPACE CLIENT</button>
+      <button id="welcomeDirector">ESPACE DIRECTION</button>
+    </div>
+    <div class="welcome-foot">TECHNOLOGIE · EXPERTISE · INNOVATION</div>
+  </div>
+</div>
+<script>
+(function(){
+  function hasActiveSession(){
+    try{
+      var s=JSON.parse(localStorage.getItem('baktus_app_session')||'null');
+      return !!(s&&s.access_token&&(!s.expires_at||s.expires_at>Math.floor(Date.now()/1000)));
+    }catch(e){return false;}
+  }
+  function ensureMode(register){
+    var nameField=document.getElementById('registerNameField');
+    var isRegister=!nameField.classList.contains('hidden');
+    if(isRegister!==register){
+      var toggle=document.getElementById('authModeToggle');
+      toggle.classList.remove('hidden');
+      toggle.click();
+    }
+  }
+  function openAuth(mode){
+    var modal=document.getElementById('loginModal');
+    var toggle=document.getElementById('authModeToggle');
+    var gate=document.getElementById('welcomeGate');
+    gate.classList.remove('show');
+    document.body.classList.remove('welcome-open');
+    modal.classList.add('open');
+    modal.setAttribute('aria-hidden','false');
+    if(mode==='director'){
+      ensureMode(false);
+      toggle.classList.add('hidden');
+      document.getElementById('authTitle').textContent='Connexion direction';
+      document.getElementById('authIntro').textContent='Accès réservé aux comptes de direction autorisés par Supabase.';
+      document.getElementById('authSubmit').textContent='Se connecter';
+    }else{
+      ensureMode(true);
+      toggle.classList.remove('hidden');
+      document.getElementById('authTitle').textContent='Créer un compte client';
+      document.getElementById('authIntro').textContent='Créez votre espace personnel BAKTUS ou connectez-vous à un compte existant.';
+      document.getElementById('authSubmit').textContent='Créer mon compte';
+      toggle.textContent='J’ai déjà un compte';
+    }
+    document.getElementById('loginMessage').textContent='';
+    document.getElementById('loginClose').classList.remove('hidden');
+  }
+  function showWelcome(){
+    if(hasActiveSession())return;
+    var modal=document.getElementById('loginModal');
+    modal.classList.remove('open');
+    modal.setAttribute('aria-hidden','true');
+    document.getElementById('loginClose').classList.add('hidden');
+    document.getElementById('welcomeGate').classList.add('show');
+    document.body.classList.add('welcome-open');
+  }
+  window.addEventListener('load',function(){
+    showWelcome();
+    document.getElementById('welcomeClient').addEventListener('click',function(){openAuth('client');});
+    document.getElementById('welcomeDirector').addEventListener('click',function(){openAuth('director');});
+    document.getElementById('loginClose').addEventListener('click',function(){if(!hasActiveSession())showWelcome();});
+  });
+})();
+</script>
+</body>
+</html>
