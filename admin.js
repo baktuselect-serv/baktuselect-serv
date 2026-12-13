@@ -1,190 +1,35 @@
-(() => {
-  "use strict";
-  const $ = (id) => document.getElementById(id);
-  const TABLES = [
-    ["services", "Services"], ["projects", "Réalisations"], ["project_photos", "Photos"],
-    ["inspections", "Inspections"], ["quotes", "Devis"], ["messages", "Messages"],
-    ["social_settings", "Réseaux sociaux"], ["translations", "Traductions"], ["site_visits", "Visites"]
-  ];
-  let supabase = null, activeTable = "services";
-
-  function getSupabaseConfig() {
-    return [
-      window.SUPABASE_URL, window.SUPABASE_ANON_KEY,
-      window.supabaseUrl, window.supabaseAnonKey,
-      window.SUPABASE_CONFIG && window.SUPABASE_CONFIG.url,
-      window.SUPABASE_CONFIG && window.SUPABASE_CONFIG.anonKey
-    ];
-  }
-  function initClient() {
-    const c = getSupabaseConfig();
-    const url = c[0] || c[2] || c[4];
-    const key = c[1] || c[3] || c[5];
-    if (!url || !key || !window.supabase || !window.supabase.createClient) {
-      throw new Error("Configuration Supabase introuvable. Vérifiez supabase-config.js et le chargement de la bibliothèque Supabase.");
-    }
-    supabase = window.supabase.createClient(url, key, {
-      auth: { persistSession: true, autoRefreshToken: true }
-    });
-  }
-  function message(id, text, good = false) {
-    const el = $(id);
-    if (!el) return;
-    el.textContent = text || "";
-    el.style.color = good ? "#28734b" : "#a33";
-  }
-  async function isAuthorized() {
-    const { data: userData, error: userError } = await supabase.auth.getUser();
-    const user = userData && userData.user;
-    if (userError || !user) return false;
-
-    // L'appel de bootstrap est facultatif : son échec ne doit pas bloquer la vérification.
-    try {
-      await supabase.rpc("bootstrap_admin");
-    } catch (_) {
-      // La vérification is_admin ci-dessous reste obligatoire.
-    }
-
-    const { data, error } = await supabase.rpc("is_admin");
-    if (error) {
-      throw new Error("Impossible de vérifier les autorisations administrateur : " + error.message);
-    }
-    if (data !== true) return false;
-    $("adminEmail").textContent = user.email || "Administrateur";
-    return true;
-  }
-  function showDashboard() {
-    $("loginPanel").classList.add("hidden");
-    $("dashboard").classList.remove("hidden");
-    $("logoutBtn").classList.remove("hidden");
-    renderNavigation();
-    loadStats();
-    loadTable(activeTable);
-  }
-  function showLogin() {
-    $("dashboard").classList.add("hidden");
-    $("loginPanel").classList.remove("hidden");
-    $("logoutBtn").classList.add("hidden");
-  }
-  function renderNavigation() {
-    $("tableNav").innerHTML = "";
-    TABLES.forEach(([table, label]) => {
-      const b = document.createElement("button");
-      b.className = "nav-btn" + (table === activeTable ? " active" : "");
-      b.textContent = label;
-      b.addEventListener("click", () => {
-        activeTable = table;
-        renderNavigation();
-        loadTable(table);
-      });
-      $("tableNav").appendChild(b);
-    });
-  }
-  async function loadStats() {
-    const stats = $("stats");
-    stats.innerHTML = "";
-    for (const [table, label] of TABLES.slice(0, 4)) {
-      let count = "—";
-      try {
-        const { count: n, error } = await supabase.from(table).select("*", { count: "exact", head: true });
-        if (!error) count = n ?? 0;
-      } catch (_) {}
-      const card = document.createElement("div");
-      card.className = "stat";
-      const span = document.createElement("span");
-      span.textContent = label;
-      const strong = document.createElement("strong");
-      strong.textContent = count;
-      card.append(span, strong);
-      stats.appendChild(card);
-    }
-  }
-  function safeText(value) {
-    if (value === null || value === undefined) return "";
-    if (typeof value === "object") return JSON.stringify(value);
-    return String(value);
-  }
-  async function loadTable(table) {
-    $("tableTitle").textContent = TABLES.find(x => x[0] === table)?.[1] || table;
-    $("tableDescription").textContent = "Données de la rubrique sélectionnée.";
-    $("tableHead").innerHTML = "";
-    $("tableBody").innerHTML = "";
-    message("dataMessage", "Chargement…", true);
-    const { data, error } = await supabase.from(table).select("*").limit(100);
-    if (error) {
-      message("dataMessage", "Lecture impossible : " + error.message);
-      $("tableBody").innerHTML = '<tr><td class="empty">Vérifiez les tables et les règles RLS de Supabase.</td></tr>';
-      return;
-    }
-    message("dataMessage", data.length + " élément(s) affiché(s), maximum 100.", true);
-    if (!data.length) {
-      $("tableBody").innerHTML = '<tr><td class="empty">Aucune donnée enregistrée dans cette rubrique.</td></tr>';
-      return;
-    }
-    const keys = Object.keys(data[0]);
-    const headRow = document.createElement("tr");
-    keys.forEach(k => {
-      const th = document.createElement("th");
-      th.textContent = k;
-      headRow.appendChild(th);
-    });
-    $("tableHead").appendChild(headRow);
-    data.forEach(row => {
-      const tr = document.createElement("tr");
-      keys.forEach(k => {
-        const td = document.createElement("td");
-        td.textContent = safeText(row[k]);
-        tr.appendChild(td);
-      });
-      $("tableBody").appendChild(tr);
-    });
-  }
-  $("loginForm").addEventListener("submit", async (event) => {
-    event.preventDefault();
-    message("loginMessage", "Vérification…", true);
-    try {
-      if (!supabase) initClient();
-      const { error } = await supabase.auth.signInWithPassword({
-        email: $("email").value.trim(),
-        password: $("password").value
-      });
-      if (error) throw error;
-      if (!(await isAuthorized())) {
-        await supabase.auth.signOut();
-        throw new Error("Accès refusé : ce compte n'est pas autorisé à administrer BAKTUS ÉLECT.");
-      }
-      message("loginMessage", "");
-      showDashboard();
-    } catch (e) {
-      message("loginMessage", e.message || "Erreur de connexion.");
-    }
-  });
-  $("logoutBtn").addEventListener("click", async () => {
-    if (supabase) await supabase.auth.signOut();
-    showLogin();
-  });
-  $("refreshBtn").addEventListener("click", () => {
-    loadTable(activeTable);
-    loadStats();
-  });
-  try {
-    initClient();
-    supabase.auth.getSession().then(async ({ data }) => {
-      if (data.session) {
-        try {
-          if (await isAuthorized()) showDashboard();
-          else {
-            await supabase.auth.signOut();
-            showLogin();
-          }
-        } catch (_) {
-          showLogin();
-        }
-      }
-    }).catch((e) => {
-      message("loginMessage", e.message || "Impossible de vérifier la session.");
-    });
-  } catch (e) {
-    message("loginMessage", e.message);
-  }
+(()=>{"use strict";
+const $=id=>document.getElementById(id),cfg=window.SUPABASE_CONFIG||window.BAKTUS_SUPABASE||{};
+const T={
+services:{label:"Services",order:"created_at.desc",f:[["title","Titre","text",1],["description","Description","area"],["image_url","URL image","text"],["display_order","Ordre","num"],["active","Actif","bool"]]},
+projects:{label:"Réalisations",order:"created_at.desc",f:[["title","Titre","text",1],["category","Catégorie","text",1],["description","Description","area"],["nature","Nature","area"],["solutions","Solutions","area"],["results","Résultats","area"],["display_order","Ordre","num"],["published","Publié","bool"]]},
+project_photos:{label:"Photos",order:"created_at.desc",f:[["project_id","ID réalisation","text"],["storage_path","Chemin/URL photo","text",1],["alt_text","Description","text"],["display_order","Ordre","num"],["published","Publié","bool"]]},
+inspections:{label:"Inspections",order:"created_at.desc",f:[["client","Client","text",1],["company","Entreprise","text"],["address","Adresse","area",1],["phone","Téléphone","text",1],["email","E-mail","text"],["site_type","Type de site","text"],["services","Services (séparés par virgules)","array"],["description","Description","area",1],["responsable","Responsable","text"],["requested_date","Date souhaitée","text"],["requested_time","Heure","text"],["status","Statut","text"],["technician_notes","Notes technicien","area"],["diagnosis","Diagnostic","area"],["recommendations","Recommandations","area"],["inspection_fee","Frais inspection","num"],["travel_fee","Frais déplacement","num"]]},
+quotes:{label:"Devis",order:"created_at.desc",f:[["name","Nom","text",1],["company","Entreprise","text"],["phone","Téléphone","text",1],["email","E-mail","text"],["service","Service","text"],["description","Description","area",1],["status","Statut","text"]]},
+messages:{label:"Messages",order:"created_at.desc",f:[["name","Nom","text",1],["phone","Téléphone","text"],["email","E-mail","text"],["message","Message","area",1],["read","Lu","bool"],["archived","Archivé","bool"]]},
+social_settings:{label:"Réseaux sociaux",order:"updated_at.desc",f:[["platform","Plateforme","text",1],["url","Lien","text",1],["active","Actif","bool"]]},
+translations:{label:"Traductions",order:"lang.asc",f:[["lang","Langue","text",1],["key","Clé","text",1],["value","Traduction","area",1]]},
+site_visits:{label:"Visites",order:"visited_at.desc",ro:1,f:[["visitor_id","Visiteur"],["visited_at","Date"],["path","Chemin"],["page","Page"],["referrer","Origine"],["browser","Navigateur"],["language","Langue"],["device","Appareil"],["screen_width","Largeur écran"]]}
+};
+let sb,table="services",data=[],shown=[];
+function say(id,s,ok=false){let e=$(id);if(e){e.textContent=s;e.className="message"+(ok?" ok":"");}}
+function init(){if(!cfg.url||!cfg.anonKey||!window.supabase?.createClient)throw Error("Configuration Supabase introuvable.");sb=window.supabase.createClient(cfg.url,cfg.anonKey,{auth:{persistSession:true,autoRefreshToken:true}});}
+async function admin(){let {data:d,error}=await sb.auth.getUser();if(error||!d.user)return false;try{await sb.rpc("bootstrap_admin");}catch(_){}let r=await sb.rpc("is_admin");if(r.error)throw r.error;if(r.data!==true)return false;$("adminEmail").textContent=d.user.email||"Administrateur";return true;}
+function login(){ $("loginPanel").classList.remove("hidden");$("dashboard").classList.add("hidden");$("logoutBtn").classList.add("hidden");}
+function dashboard(){ $("loginPanel").classList.add("hidden");$("dashboard").classList.remove("hidden");$("logoutBtn").classList.remove("hidden");nav();stats();load(table);}
+function nav(){let n=$("tableNav");n.replaceChildren();Object.entries(T).forEach(([k,v])=>{let b=document.createElement("button");b.className="nav-btn"+(k===table?" active":"");b.textContent=v.label;b.onclick=()=>load(k);n.append(b);});}
+async function stats(){let h=$("stats");h.replaceChildren();for(let k of ["services","projects","project_photos","inspections","quotes","messages"]){let c="—";try{let r=await sb.from(k).select("*",{count:"exact",head:true});if(!r.error)c=r.count??0;}catch(_){}let d=document.createElement("div");d.className="stat";d.innerHTML="<span>"+T[k].label+"</span><strong>"+c+"</strong>";h.append(d);}}
+function render(){let t=T[table],head=$("tableHead"),body=$("tableBody");head.replaceChildren();body.replaceChildren();if(!shown.length){body.innerHTML='<tr><td class="empty">Aucune donnée enregistrée dans cette rubrique.</td></tr>';return;}
+let cols=t.f.map(f=>f[0]),tr=document.createElement("tr");cols.forEach(c=>{let th=document.createElement("th");th.textContent=c;tr.append(th);});if(!t.ro){let th=document.createElement("th");th.textContent="Actions";tr.append(th);}head.append(tr);
+shown.forEach(row=>{let tr=document.createElement("tr");cols.forEach(c=>{let td=document.createElement("td");let v=row[c];td.textContent=Array.isArray(v)?v.join(", "):typeof v==="object"&&v!==null?JSON.stringify(v):String(v??"");tr.append(td);});if(!t.ro){let td=document.createElement("td");td.className="actions";let e=document.createElement("button");e.textContent="Modifier";e.onclick=()=>edit(row);let d=document.createElement("button");d.textContent="Supprimer";d.className="danger";d.onclick=()=>remove(row);td.append(e,d);tr.append(td);}body.append(tr);});}
+async function load(k){table=k;nav();$("tableTitle").textContent=T[k].label;$("tableDescription").textContent=T[k].ro?"Historique des visites.":"Consultez et gérez les éléments de cette rubrique.";say("dataMessage","Chargement…",true);$("addBtn").classList.toggle("hidden",!!T[k].ro);try{let q=sb.from(k).select("*").limit(300);if(T[k].order){let [col,dir]=T[k].order.split(".");q=q.order(col,{ascending:dir==="asc"});}let r=await q;if(r.error)throw r.error;data=r.data||[];shown=data.slice();say("dataMessage",data.length+" élément(s) chargé(s).",true);$("searchInput").value="";render();}catch(e){say("dataMessage","Erreur de lecture : "+e.message);$("tableBody").innerHTML='<tr><td class="empty">Vérifiez les règles RLS de cette table dans Supabase.</td></tr>';}}
+function ask(f,val){let [key,label,type,req]=f;let v=val??"";if(type==="bool")v=val===true?"true":"false";if(type==="array")v=Array.isArray(val)?val.join(", "):v;let a=prompt(label+(req?" (obligatoire)":"")+"\nPour un booléen, saisir true ou false.",String(v));if(a===null)return {cancel:1};if(req&&!a.trim())throw Error(label+" est obligatoire.");if(type==="bool")return {value:a.trim().toLowerCase()==="true"};if(type==="num"){if(!a.trim())return {value:null};let n=Number(a);if(!Number.isFinite(n))throw Error("Nombre invalide : "+label);return {value:n};}if(type==="array")return {value:a.split(",").map(x=>x.trim()).filter(Boolean)};return {value:a.trim()||null};}
+async function add(){let p={};try{for(let f of T[table].f){let r=ask(f,null);if(r.cancel)return;p[f[0]]=r.value;}let r=await sb.from(table).insert(p);if(r.error)throw r.error;say("dataMessage","Élément ajouté.",true);await load(table);stats();}catch(e){say("dataMessage","Ajout impossible : "+e.message);}}
+async function edit(row){let p={};try{for(let f of T[table].f){if(!(f[0] in row))continue;let r=ask(f,row[f[0]]);if(r.cancel)return;p[f[0]]=r.value;}let r=await sb.from(table).update(p).eq("id",row.id);if(r.error)throw r.error;say("dataMessage","Modification enregistrée.",true);await load(table);}catch(e){say("dataMessage","Modification impossible : "+e.message);}}
+async function remove(row){if(!confirm("Supprimer définitivement cet élément ?"))return;let r=await sb.from(table).delete().eq("id",row.id);if(r.error){say("dataMessage","Suppression impossible : "+r.error.message);return;}say("dataMessage","Élément supprimé.",true);await load(table);stats();}
+$("loginForm").onsubmit=async e=>{e.preventDefault();say("loginMessage","Connexion en cours…",true);try{let r=await sb.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(r.error)throw r.error;if(!await admin()){await sb.auth.signOut();throw Error("Ce compte n'est pas autorisé à administrer BAKTUS ÉLECT.");}say("loginMessage","");dashboard();}catch(x){say("loginMessage",x.message);}};
+$("logoutBtn").onclick=async()=>{await sb.auth.signOut();login();};
+$("refreshBtn").onclick=()=>{load(table);stats();};$("addBtn").onclick=add;
+$("searchInput").oninput=e=>{let q=e.target.value.toLowerCase();shown=data.filter(r=>JSON.stringify(r).toLowerCase().includes(q));render();};
+try{init();sb.auth.getSession().then(async r=>{if(r.data.session){try{if(await admin())dashboard();else{await sb.auth.signOut();login();}}catch(e){say("loginMessage",e.message);login();}}else login();}).catch(e=>{say("loginMessage",e.message);login();});}catch(e){say("loginMessage",e.message);login();}
 })();
