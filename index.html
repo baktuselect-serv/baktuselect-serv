@@ -1,1 +1,108 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#202b35"><title>Administration — BAKTUS ÉLECT</title><link rel="stylesheet" href="./admin.css?v=mobile-cards-20261214"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="./supabase-config.js"></script></head><body><header class="topbar"><div class="brand"><span class="mark">B</span><div><strong>BAKTUS ÉLECT</strong><small>ESPACE ADMINISTRATION · DIRECTION GÉNÉRALE</small></div></div><a class="button secondary" href="./app/">Application client</a><button id="logoutBtn" class="button secondary hidden" type="button">Déconnexion</button></header><main class="container"><section id="loginPanel" class="login-card"><p class="eyebrow">ACCÈS AUTORISÉ UNIQUEMENT</p><h1>Administration</h1><p class="muted">Connectez-vous avec un compte autorisé par la direction.</p><form id="loginForm"><label for="email">Adresse e-mail</label><input id="email" type="email" autocomplete="username" required><label for="password">Mot de passe</label><input id="password" type="password" autocomplete="current-password" required><button class="button primary full" type="submit">Se connecter</button></form><p id="loginMessage" class="message" role="status"></p></section><section id="dashboard" class="hidden"><div class="welcome"><div><p class="eyebrow">TABLEAU DE BORD</p><h1>Gestion BAKTUS ÉLECT</h1><p class="muted">Gérez les contenus et les demandes enregistrés dans Supabase.</p></div><span id="adminEmail" class="admin-email"></span></div><div id="stats" class="stats"></div><div class="workspace"><aside class="side-nav" id="tableNav" aria-label="Rubriques"></aside><section class="data-panel"><div class="panel-head"><div><h2 id="tableTitle">Données</h2><p id="tableDescription" class="muted">Sélectionnez une rubrique.</p></div><button id="refreshBtn" class="button secondary" type="button">Actualiser</button></div><div class="table-tools"><input id="searchInput" type="search" placeholder="Rechercher dans la rubrique…" aria-label="Rechercher"><button id="addBtn" class="button primary" type="button">+ Ajouter</button></div><p id="dataMessage" class="message" role="status"></p><div class="table-wrap"><table><thead id="tableHead"></thead><tbody id="tableBody"></tbody></table></div></section></div></section></main><footer>BAKTUS ÉLECT SARLU · Administration sécurisée</footer><script src="./admin.js?v=20261214"></script></body></html>
+<!doctype html>
+<html lang="fr-CD">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#202b35">
+  <meta name="description" content="Espace client officiel de BAKTUS ÉLECT SARLU.">
+  <title>BAKTUS ÉLECT — Espace client</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="../icons/icon-192.png">
+  <link rel="stylesheet" href="./app.css">
+</head>
+<body>
+<header class="header">
+  <a class="brand" href="#home"><img src="../assets/logo-officiel.png" alt="BAKTUS ÉLECT"><span>BAKTUS ÉLECT<small>ESPACE CLIENT</small></span></a>
+  <button class="menu-toggle" id="menuToggle" aria-label="Ouvrir le menu">☰</button>
+  <nav id="nav">
+    <a href="#company" data-i18n="navCompany">Entreprise</a>
+    <a href="#services" data-i18n="navServices">Services</a>
+    <a href="#projects" data-i18n="navProjects">Réalisations</a>
+    <a href="#requests" data-i18n="navRequests">Demandes</a>
+    <a href="#academy">Academy</a><a href="#store">Tech Store</a>
+    <button id="accountOpen" class="nav-button" data-i18n="navAccount">Mon compte</button>
+    <select id="language" aria-label="Langue"><option value="fr">Français</option><option value="en">English</option></select>
+  </nav>
+</header>
+<main id="home">
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow">INGÉNIERIE · INSTALLATION · MAINTENANCE</p>
+      <h1 data-i18n="heroTitle">L’excellence technique, au cœur de vos projets.</h1>
+      <p data-i18n="heroText">Découvrez nos solutions techniques et échangez avec notre équipe.</p>
+      <div class="actions"><a class="btn gold" href="#requests" data-i18n="requestQuote">Demander un devis</a><button class="btn outline" id="heroAccount" data-i18n="createAccount">Créer mon compte</button></div>
+    </div>
+    <div class="hero-image"><img src="../assets/01_electricite_batiment_01.jpg" alt="Installation électrique professionnelle"></div>
+  </section>
+  <section class="section company" id="company">
+    <div><p class="eyebrow" data-i18n="aboutEyebrow">À PROPOS</p><h2>BAKTUS ÉLECT SARLU</h2></div>
+    <p data-i18n="aboutText">Entreprise spécialisée dans les installations électriques, les systèmes solaires, la climatisation, la sécurité électronique, la téléphonie et la maintenance technique à Kinshasa et selon les projets dans toute la RDC.</p>
+  </section>
+  <section class="section" id="services">
+    <div class="section-heading"><div><p class="eyebrow" data-i18n="expertise">NOS EXPERTISES</p><h2 data-i18n="sixServices">Nos six services principaux</h2></div><p data-i18n="sixRule">Six domaines officiels, complétés par des compétences intégrées aux projets.</p></div>
+    <div class="service-grid" id="serviceGrid">
+      <article class="service-card"><img src="../assets/05_electricite_industrielle_01.jpg" alt=""><div><span>01</span><h3 data-i18n="service1Title">Électricité industrielle et bâtiment</h3><p data-i18n="service1Text">Installations, câblage, éclairage, tableaux, protections, mise à la terre, essais et mise en service.</p></div></article>
+      <article class="service-card"><img src="../assets/04_solaire_photovoltaique_01.jpg" alt=""><div><span>02</span><h3 data-i18n="service2Title">Système solaire</h3><p data-i18n="service2Text">Solutions photovoltaïques, panneaux, batteries, onduleurs, raccordements et maintenance.</p></div></article>
+      <article class="service-card"><img src="../assets/03_climatisation_01.jpg" alt=""><div><span>03</span><h3 data-i18n="service3Title">Climatisation</h3><p data-i18n="service3Text">Installation, raccordements, mise en service, entretien et maintenance préventive ou corrective.</p></div></article>
+      <article class="service-card"><img src="../assets/07_videosurveillance_cctv_01.jpg" alt=""><div><span>04</span><h3 data-i18n="service4Title">Système de sécurité et vidéosurveillance</h3><p data-i18n="service4Text">Vidéosurveillance CCTV/IP, enregistrement, supervision et contrôle d’accès.</p></div></article>
+      <article class="service-card"><img src="../assets/10_telephonie_voip_01.jpg" alt=""><div><span>05</span><h3 data-i18n="service5Title">Installation téléphone</h3><p data-i18n="service5Text">Téléphonie IP/VoIP, postes, extensions, central IP/PBX, câblage et maintenance.</p></div></article>
+      <article class="service-card"><img src="../assets/13_maintenance_depannage_01.jpg" alt=""><div><span>06</span><h3 data-i18n="service6Title">Maintenance technique</h3><p data-i18n="service6Text">Inspection qualité, maintenance préventive et corrective, diagnostic, réparation et remise en service.</p></div></article>
+    </div>
+    <p class="note" data-i18n="complementary">Les réseaux informatiques et la domotique sont des compétences complémentaires intégrées aux projets, et non des services principaux supplémentaires.</p>
+  </section>
+  <section class="section projects" id="projects">
+    <div class="section-heading"><div><p class="eyebrow" data-i18n="portfolio">PORTFOLIO</p><h2 data-i18n="ourProjects">Réalisations et projets</h2></div><p data-i18n="projectsText">Quelques interventions et domaines techniques de BAKTUS ÉLECT.</p></div>
+    <div class="project-grid" id="projectGrid"><p class="muted" id="projectStatus">Chargement des réalisations publiées…</p></div>
+  </section>
+  <section class="section request-section" id="requests">
+    <div class="section-heading"><div><p class="eyebrow" data-i18n="yourProject">VOTRE PROJET</p><h2 data-i18n="requestHeading">Parlons de votre besoin</h2></div><p data-i18n="requestText">Connectez-vous ou créez un compte pour transmettre une demande de devis ou d’inspection.</p></div>
+    <div class="request-grid">
+      <form id="quoteForm" class="form-card">
+        <h3 data-i18n="quoteTitle">Demande de devis</h3>
+        <label><span data-i18n="fullName">Nom complet</span><input name="name" required maxlength="140"></label>
+        <label><span data-i18n="phone">Téléphone</span><input name="phone" required type="tel" maxlength="40"></label>
+        <label><span data-i18n="email">E-mail</span><input name="email" type="email" maxlength="180"></label>
+        <label><span data-i18n="company">Entreprise (facultatif)</span><input name="company" maxlength="160"></label>
+        <label><span data-i18n="location">Localisation du projet</span><input name="location" required maxlength="220"></label>
+        <label><span data-i18n="service">Service concerné</span><select name="service" required>
+          <option value="" data-i18n="chooseService">— Choisir —</option><option data-i18n="service1Title">Électricité industrielle et bâtiment</option><option data-i18n="service2Title">Système solaire</option><option data-i18n="service3Title">Climatisation</option><option data-i18n="service4Title">Système de sécurité et vidéosurveillance</option><option data-i18n="service5Title">Installation téléphone</option><option data-i18n="service6Title">Maintenance technique</option>
+        </select></label>
+        <label><span data-i18n="description">Description des travaux et informations techniques</span><textarea name="description" required rows="4" maxlength="5000"></textarea></label>
+        <label><span data-i18n="desiredDate">Date souhaitée</span><input name="requested_date" type="date"></label>
+        <label><span>Photos ou plans (facultatif)</span><input name="attachments" type="file" accept="image/*,.pdf" multiple></label>
+        <button class="btn gold" type="submit" data-i18n="sendRequest">Envoyer la demande</button><p class="form-status" id="quoteStatus" role="status"></p>
+      </form>
+      <form id="inspectionForm" class="form-card">
+        <h3 data-i18n="inspectionTitle">Demande d’inspection</h3>
+        <label><span data-i18n="fullName">Nom complet</span><input name="client" required maxlength="140"></label>
+        <label><span data-i18n="phone">Téléphone</span><input name="phone" required type="tel" maxlength="40"></label>
+        <label><span data-i18n="email">E-mail</span><input name="email" type="email" maxlength="180"></label>
+        <label><span data-i18n="siteAddress">Adresse du site</span><input name="address" required maxlength="240"></label>
+        <label><span data-i18n="installationType">Type d’installation</span><input name="site_type" required maxlength="180"></label>
+        <label><span data-i18n="service">Service concerné</span><select name="service" required>
+          <option value="" data-i18n="chooseService">— Choisir —</option><option data-i18n="service1Title">Électricité industrielle et bâtiment</option><option data-i18n="service2Title">Système solaire</option><option data-i18n="service3Title">Climatisation</option><option data-i18n="service4Title">Système de sécurité et vidéosurveillance</option><option data-i18n="service5Title">Installation téléphone</option><option data-i18n="service6Title">Maintenance technique</option>
+        </select></label>
+        <label><span data-i18n="description">Description du problème</span><textarea name="description" required rows="4" maxlength="5000"></textarea></label>
+        <label><span data-i18n="desiredDate">Date souhaitée</span><input name="requested_date" type="date"></label>
+        <label><span>Photos (facultatif)</span><input name="attachments" type="file" accept="image/*,.pdf" multiple></label>
+        <button class="btn gold" type="submit" data-i18n="sendInspection">Envoyer la demande d’inspection</button><p class="form-status" id="inspectionStatus" role="status"></p>
+      </form>
+    </div>
+    <div class="assistant"><strong>Madame SAFI MULENDA</strong><p data-i18n="assistantText">Votre demande sera étudiée par l’équipe BAKTUS ÉLECT. Une visite du site ou une étude technique peut être nécessaire avant l’établissement d’un devis définitif.</p></div>
+  </section>
+  <section class="section split" id="academy"><div><p class="eyebrow">FORMATION</p><h2>BAKTUS ACADEMY</h2><p data-i18n="academyText">Formations techniques et professionnelles, cours, guides et supports pédagogiques.</p></div><div class="catalog" id="courseCatalog"><p class="muted">Le catalogue de formations sera disponible après activation du module Academy dans Supabase.</p></div></section>
+  <section class="section split" id="store"><div><p class="eyebrow">ÉQUIPEMENTS</p><h2>BAKTUS TECH STORE</h2><p data-i18n="storeText">Catalogue de matériels et accessoires techniques.</p></div><div class="catalog" id="productCatalog"><p class="muted">Le catalogue boutique sera disponible après activation du module Store dans Supabase.</p></div></section>
+  <section class="section split" id="digital"><div><p class="eyebrow">RESSOURCES</p><h2>Produits numériques</h2><p>Guides, livres électroniques et documents professionnels publiés par BAKTUS ÉLECT.</p></div><div class="catalog" id="digitalCatalog"><p class="muted">Chargement du catalogue…</p></div></section>
+  <section class="section contact"><div><p class="eyebrow" data-i18n="contact">CONTACT</p><h2>BAKTUS ÉLECT SARLU</h2><p>WhatsApp : <a href="https://wa.me/243996539590">+243 996 539 590</a><br>E-mail : <a href="mailto:baktuselect@gmail.com">baktuselect@gmail.com</a></p></div><div><p>Kinshasa, République démocratique du Congo</p><a class="btn gold" href="https://wa.me/243996539590" target="_blank" rel="noopener">WhatsApp</a></div></section>
+</main>
+<footer><img src="../assets/logo-officiel.png" alt=""><span>© <span id="year"></span> BAKTUS ÉLECT SARLU · L’EXCELLENCE TECHNIQUE, AU CŒUR DE VOS PROJETS.</span><a href="../" data-i18n="adminLink">Accès Administration</a></footer>
+
+<div class="modal" id="authModal" aria-hidden="true">
+  <div class="modal-card"><button class="close" id="authClose" aria-label="Fermer">×</button><p class="eyebrow">BAKTUS ÉLECT</p><h2 id="authTitle">Créer mon compte client</h2>
+    <form id="authForm"><label id="nameWrap"><span data-i18n="fullName">Nom complet</span><input id="authName" autocomplete="name"></label><label id="phoneWrap"><span data-i18n="phone">Téléphone</span><input id="authPhone" autocomplete="tel"></label><label><span data-i18n="email">Adresse e-mail</span><input id="authEmail" type="email" required autocomplete="email"></label><label><span data-i18n="password">Mot de passe</span><input id="authPassword" type="password" required minlength="8" autocomplete="new-password"></label><button class="btn gold" id="authSubmit" type="submit">Créer mon compte</button></form>
+    <button class="text-button" id="authToggle">J’ai déjà un compte</button><button class="text-button" id="forgotPassword">Mot de passe oublié ?</button><p class="form-status" id="authStatus" role="status"></p>
+  </div>
+</div>
+<div class="account-drawer" id="accountDrawer" aria-hidden="true"><div class="drawer-card"><button class="close" id="drawerClose">×</button><p class="eyebrow">ESPACE PERSONNEL</p><h2>Mon compte</h2><p id="accountIdentity">Non connecté</p><p id="accountPhone"></p><p id="accountMessage" class="muted"></p><div id="accountHistory" class="history"><h3>Mes demandes</h3><p class="muted">Chargement…</p></div><button class="btn outline" id="signOut">Déconnexion</button></div></div>
+<script src="../supabase-config.js"></script><script src="./app.js"></script>
+</body></html>
