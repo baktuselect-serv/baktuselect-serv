@@ -1,0 +1,35 @@
+ETAT DE CONFORMITE — 14/12/2026
+
+Livré dans le paquet :
+[OK] Administration indépendante à la racine du dépôt.
+[OK] Application client indépendante dans /app/.
+[OK] Interface client présentant exactement six services officiels.
+[OK] Présentation de l'entreprise et galerie des réalisations publiées.
+[OK] Authentification client Supabase : inscription, connexion, déconnexion et récupération du mot de passe.
+[OK] Formulaires authentifiés de devis et d'inspection.
+[OK] Pièces jointes prévues dans un bucket privé, après migration SQL.
+[OK] Historique des demandes client, après migration SQL.
+[OK] Langues FR/EN avec dictionnaire de secours et chargement des clés disponibles depuis Supabase.
+[OK] Tableau de bord administration existant préservé et étendu aux tables Academy, Store, commandes, paiements, notifications et profils après migration.
+[OK] Images et logo existants conservés.
+[OK] PWA client distincte.
+[OK] Scripts JavaScript vérifiés syntaxiquement; chemins locaux de la page client vérifiés; archive ZIP testée.
+
+À effectuer sur le projet Supabase réel :
+[À FAIRE] Sauvegarder puis comparer le schéma déployé.
+[À FAIRE] Examiner et appliquer SUPABASE-MIGRATION-ADDITIVE.sql.
+[À FAIRE] Vérifier les politiques RLS/Storage et le compte admin.
+[À FAIRE] Configurer les URL de redirection Auth.
+[À FAIRE] Tester tous les parcours avec des comptes de test.
+
+Modules qui restent à développer avant de considérer le cahier des charges intégralement terminé :
+[NON] Panier, checkout et gestion complète du cycle de commande.
+[NON] Intégration d'un prestataire de paiement, webhooks/Edge Functions et remboursements.
+[NON] Livraison sécurisée des produits numériques après paiement.
+[NON] Lecture des cours vidéo, progression et certificats Academy.
+[NON] Candidature formateur complète côté client et workflow de validation complet.
+[NON] Messagerie bidirectionnelle et notifications automatiques/push.
+[NON] Édition du profil client et export avancé des rapports.
+[NON] Synchronisation hors ligne des formulaires.
+
+Aucune donnée Supabase distante n'a été consultée ou modifiée pendant la création de cette archive. La migration SQL est fournie mais n'a pas été exécutée.

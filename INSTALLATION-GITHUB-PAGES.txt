@@ -1,0 +1,22 @@
+INSTALLATION — BAKTUS ÉLECT SARLU
+
+1. Décompresser l'archive.
+2. Ouvrir le dossier baktuselect-serv-main (racine du dépôt) et copier son contenu dans le dépôt GitHub, sans créer un dossier imbriqué supplémentaire.
+3. Publier avec GitHub Pages depuis la branche et le dossier configurés pour le dépôt.
+4. Administration : https://baktuselect-serv.github.io/baktuselect-serv/
+5. Client : https://baktuselect-serv.github.io/baktuselect-serv/app/
+
+SUPABASE
+- Faire une sauvegarde avant toute modification.
+- Comparer le schéma en production au fichier supabase-schema.sql.
+- Examiner SUPABASE-MIGRATION-ADDITIVE.sql puis l'exécuter seulement après validation.
+- Vérifier Auth > URL Configuration : Site URL et Redirect URLs doivent inclure l'URL GitHub Pages du dépôt et /app/.
+- Créer/autoriser le compte administrateur dans public.admin_users. Ne jamais créer un administrateur depuis le formulaire public.
+- Vérifier les politiques RLS et Storage.
+- La clé Service Role ne doit jamais être publiée.
+
+TESTS
+- Tester avec un compte client dédié.
+- Tester le compte administrateur séparément.
+- Tester les demandes et pièces jointes sur Supabase.
+- Les paiements restent désactivés tant qu'un prestataire et une vérification serveur ne sont pas intégrés.
