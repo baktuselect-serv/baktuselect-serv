@@ -1,48 +1,19 @@
-BAKTUS ÉLECT SARLU — LIVRAISON CLIENT + ADMINISTRATION
+BAKTUS ÉLECT SARLU — ARCHIVE AVEC ESPACES SÉPARÉS
 
-Cette archive contient le dépôt complet transmis par le client, avec une page Client reconstruite dans /app/ et les fichiers existants de l'administration conservés.
+Cette archive est prévue pour remplacer le contenu du dépôt GitHub baktuselect-serv (branche main), en conservant le dossier de projet baktuselect-serv-main comme racine du dépôt si GitHub affiche ce dossier dans le ZIP.
 
-ACCÈS APRÈS PUBLICATION GITHUB PAGES
-- Application Client : https://baktuselect-serv.github.io/baktuselect-serv/app/
-- Administration : https://baktuselect-serv.github.io/baktuselect-serv/
+ADRESSES APRÈS PUBLICATION :
+- Site public : https://baktuselect-serv.github.io/baktuselect-serv/
+- Application client : https://baktuselect-serv.github.io/baktuselect-serv/app/
+- Gestion privée : https://baktuselect-serv.github.io/baktuselect-serv/admin/
 
-CORRECTIONS APPORTÉES DANS CETTE VERSION
-- Reconstruction de app/index.html, qui était vide dans l'archive reçue.
-- Ajout de app/client.css et app/client.js.
-- Formulaire d'inscription/connexion client conservé via le module app.js existant.
-- Formulaires de devis et d'inspection reliés aux tables Supabase quotes et inspections.
-- Chargement des réalisations publiées et de leurs photos depuis Supabase.
-- Système de langue FR/EN avec chargement des entrées disponibles depuis la table translations.
-- Affichage des six services principaux, et mise à jour du détail du module Services dans app.js.
-- PWA configurée pour ouvrir l'application Client.
-- Fichiers d'administration, configuration Supabase, schéma et ressources d'origine conservés.
+Le site public est la page index.html à la racine. L'application client reste dans app/. La page d'administration est dans admin/ et utilise les fichiers partagés admin.css, admin.js et supabase-config.js à la racine.
 
-LES SIX SERVICES PRINCIPAUX
-1. Électricité industrielle et bâtiment
-2. Système solaire
-3. Climatisation
-4. Système de sécurité et vidéosurveillance
-5. Installation téléphone
-6. Maintenance technique
+IMPORTANT :
+- Conserver supabase-config.js et son URL/clé publique anon existantes. Ne jamais ajouter une clé service_role dans les fichiers publics.
+- L'administration utilise Supabase Auth et le contrôle is_admin(). Aucun formulaire d'inscription administrateur n'est ajouté.
+- L'application client conserve la création de compte et la connexion client.
+- Le paiement n'est pas activé dans cette archive.
+- Après remplacement, ouvrir les trois adresses ci-dessus et faire un rechargement forcé si l'ancien cache reste affiché.
 
-IMPORTANT
-- Le contenu de supabase-config.js a été conservé sans modification.
-- Aucun script SQL de modification de la base n'est requis pour ces corrections.
-- Les formulaires dépendent des tables et politiques RLS existantes dans Supabase.
-- Les réalisations visibles dépendent des projets et photos déjà publiés dans Supabase.
-- La traduction utilise le dictionnaire local FR/EN et les lignes disponibles dans la table translations. Pour traduire d'autres textes, il faut leur attribuer une clé data-i18n dans l'interface et ajouter les valeurs correspondantes dans Supabase.
-- Les contenus Academy, Tech Store et produits numériques sont présentés comme espaces de navigation ; leur gestion commerciale complète et les paiements ne sont pas activés dans cette livraison.
-- Le compte client doit être créé et confirmé selon les paramètres d'authentification Supabase.
-- Le compte administrateur reste géré séparément depuis l'adresse d'administration.
-
-DÉPLOIEMENT
-1. Téléchargez et décompressez l'archive.
-2. Ouvrez le dossier baktuselect-serv-main.
-3. Remplacez le contenu du dépôt GitHub par le contenu de ce dossier en conservant le même nom de dépôt et la branche main.
-4. Publiez les changements.
-5. Testez d'abord /app/ pour l'espace client, puis la racine / pour l'administration.
-
-VÉRIFICATIONS EFFECTUÉES SUR L'ARCHIVE
-- Vérification de présence des fichiers et chemins principaux.
-- Vérification syntaxique JavaScript avec Node.js pour app.js, admin.js et app/client.js.
-- Vérification que les identifiants HTML utilisés directement par app.js sont présents dans app/index.html ; les identifiants d'administration sont créés dynamiquement par ce module.
+VÉRIFICATIONS LOCALES EFFECTUÉES : structure ZIP, présence des trois pages, liens de styles/scripts, présence des images appelées par le site public, syntaxe JavaScript des fichiers JS avec Node.js et intégrité de l'archive. Ces vérifications ne remplacent pas un test en ligne sur GitHub Pages ni une connexion réelle à votre projet Supabase.
