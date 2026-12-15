@@ -1,15 +1,15 @@
 {
-  "id": "/baktuselect-serv/app/",
-  "name": "BAKTUS ÉLECT — Espace Client",
-  "short_name": "BAKTUS Client",
-  "description": "Application officielle BAKTUS ÉLECT SARLU",
+  "id": "/baktuselect-serv/admin/",
+  "name": "BAKTUS ADMIN",
+  "short_name": "BAKTUS Admin",
+  "description": "Application privée de gestion BAKTUS ÉLECT SARLU.",
   "lang": "fr-CD",
-  "start_url": "/baktuselect-serv/app/",
-  "scope": "/baktuselect-serv/",
+  "start_url": "/baktuselect-serv/admin/",
+  "scope": "/baktuselect-serv/admin/",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#f6f5f1",
-  "theme_color": "#202b35",
+  "theme_color": "#101f2d",
   "icons": [
     {
       "src": "/baktuselect-serv/icons/icon-192.png",
