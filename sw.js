@@ -1,4 +1,4 @@
-const CACHE_NAME = "baktus-elect-client-admin-v6";
+const CACHE_NAME = "baktus-elect-v22-client-admin-v7";
 const BASE = "/baktuselect-serv/";
 const APP_SHELL = [BASE, BASE+"index.html", BASE+"app/", BASE+"app/index.html", BASE+"app/manifest.webmanifest", BASE+"app/client.css", BASE+"app/client.js", BASE+"admin/", BASE+"admin/index.html", BASE+"admin/manifest.webmanifest", BASE+"admin.css", BASE+"admin.js", BASE+"app.js", BASE+"supabase-config.js", BASE+"manifest.webmanifest", BASE+"icons/icon-192.png", BASE+"icons/icon-512.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE_NAME).then(c=>c.addAll(APP_SHELL)).catch(()=>{}));self.skipWaiting()});
