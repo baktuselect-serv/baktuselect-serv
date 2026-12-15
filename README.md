@@ -1,49 +1,34 @@
-# BAKTUS ÉLECT SARLU — Livraison restructurée
+# BAKTUS ÉLECT SARLU — version corrigée
 
-Cette livraison sépare les deux interfaces conformément au cahier des charges.
+Cette version corrige l'affichage des réalisations et sécurise la connexion administrateur.
 
-## Adresses GitHub Pages
-- **Administration (racine)** : `https://baktuselect-serv.github.io/baktuselect-serv/`
-- **Application Client** : `https://baktuselect-serv.github.io/baktuselect-serv/app/`
+## Photos
+- Les 13 réalisations sont conservées.
+- Les 36 photos réellement disponibles dans les éléments fournis sont toutes référencées et affichées.
+- Toutes les photos d'une réalisation sont visibles directement dans sa carte et dans la fenêtre « Voir le projet ».
+- Aucune image fictive « Photo à venir » n'est affichée lorsqu'une photo existe.
+- Les images utilisent `object-fit: contain` pour éviter les recadrages et préserver leur ratio.
 
-L'administration conserve le tableau de bord Supabase existant et son contrôle du rôle administrateur. L'application Client est une interface distincte : elle ne contient pas le tableau de bord d'administration.
+## Connexion administrateur
+La connexion utilise exclusivement Supabase Auth (`signInWithPassword`). Aucun mot de passe n'est stocké dans le HTML/JavaScript.
 
-## Structure
-- `index.html`, `admin.js`, `admin.css` : administration à la racine.
-- `app/` : application client, authentification client, six services, réalisations, devis, inspections, PWA et interface FR/EN.
-- `assets/` : photographies et logo fournis dans le ZIP d'origine.
-- `icons/` : icônes PWA.
-- `supabase-config.js` : configuration publique d'origine (clé anon uniquement).
-- `supabase-schema.sql` : schéma initial d'origine, conservé.
-- `SUPABASE-MIGRATION-ADDITIVE.sql` : extension additive proposée, sans suppression de tables ni de lignes.
-- `legacy/` : copies des anciens fichiers client/administration combinés, conservées à titre de sauvegarde et non chargées par les applications.
+Si votre identifiant est correct mais que le mot de passe est refusé, il faut réinitialiser le mot de passe du compte dans Supabase Auth > Users, puis se reconnecter. Le code du site ne peut pas connaître ni modifier un mot de passe Supabase sans accès administrateur sécurisé.
 
-## Fonctionnalités utilisables dans cette livraison
-- Connexion et création de compte client par Supabase Auth.
-- Déconnexion et demande de réinitialisation du mot de passe.
-- Présentation publique des six services officiels exactement; la migration insère uniquement les libellés manquants et l'administration affiche ces six entrées officielles sans bouton d'ajout.
-- Galerie de réalisations publiées (si les relations et politiques Supabase correspondantes sont en place).
-- Envoi authentifié des demandes de devis et d'inspection.
-- Ajout facultatif de photos/PDF (après application de la migration additive).
-- Consultation de l'historique des devis et inspections (après application de la migration additive).
-- Chargement des traductions Supabase quand des clés compatibles existent, avec dictionnaire français/anglais de secours.
-- Tableau de bord administration existant conservé; son registre de tables a été étendu pour les tables Academy/Store/commandes/notifications après migration.
+## Déploiement GitHub Pages
+Remplacer les fichiers du dépôt par ceux de cette archive, en conservant le dossier `assets/` et `supabase-config.js` à la racine.
 
-## Avant mise en production — étapes obligatoires
-1. Faire une sauvegarde de la base Supabase.
-2. Examiner le schéma réel déjà déployé et comparer avec `supabase-schema.sql` et `SUPABASE-MIGRATION-ADDITIVE.sql`.
-3. Exécuter la migration additive uniquement après cette comparaison et validation. Le script ajoute des colonnes/tables/politiques et un bucket privé; il ne supprime pas de données.
-4. Vérifier que `public.is_admin()` existe et que le compte autorisé est bien enregistré dans `public.admin_users`.
-5. Vérifier les politiques RLS et les politiques Storage dans le projet Supabase réel.
-6. Vérifier l'URL de redirection Auth pour `https://baktuselect-serv.github.io/baktuselect-serv/app/`.
-7. Tester inscription, confirmation e-mail, connexion, devis, inspection, pièces jointes et affichage des réalisations avec un compte de test.
-8. Choisir et intégrer un prestataire de paiement avant toute vente payante. Aucune page web ne doit pouvoir confirmer un paiement elle-même.
+## Administration finale
+- Exécuter `supabase-schema.sql` dans le SQL Editor Supabase.
+- Créer l'utilisateur Auth administrateur puis insérer son UUID dans `public.admin_users`.
+- Le tableau de bord vérifie `public.is_admin()` avant d'afficher les données privées.
+- Les visites sont anonymisées : aucun IP n'est enregistré. La table `site_visits` est lisible uniquement par les administrateurs.
 
-## Limites connues / modules à terminer
-Cette livraison constitue une restructuration fonctionnelle et une base de déploiement, pas la certification de toutes les fonctions du cahier des charges. Les paiements réels, le téléchargement sécurisé des produits numériques, les cours vidéo, le suivi de progression, le panier et le cycle de commande, les candidatures formateurs détaillées, les notifications automatiques, les exports de rapports et la gestion avancée des traductions nécessitent encore des développements et/ou des fonctions serveur dédiées. Les catalogues Academy et Tech Store affichent un message d'activation tant que les tables et les contenus ne sont pas disponibles. Les statistiques d'administration existantes restent limitées aux tables déjà prises en charge par le tableau de bord.
+## Correction des formulaires
+Si les formulaires « Demande d'inspection » ou « Demander un devis » affichent une erreur d'envoi, exécuter `FIX-FORMULAIRES-SUPABASE.sql` dans Supabase > SQL Editor. Les demandes reçues apparaissent ensuite dans Espace administrateur > Inspections et Espace administrateur > Demandes de devis.
 
-## Sécurité
-- Aucune clé `service_role` ne doit être intégrée dans le dépôt.
-- La clé anon/public est destinée au navigateur, avec RLS obligatoire.
-- L'interface d'administration n'est pas un secret : sa protection réelle repose sur Supabase Auth, `is_admin()` et les politiques RLS.
-- Ne jamais marquer une commande comme payée depuis le navigateur. La confirmation doit venir d'un prestataire via une fonction serveur vérifiée.
+### V20 — connexion administrateur
+La connexion administrateur utilise désormais un client REST/Auth local (`assets/supabase-client.js`) au lieu de dépendre du chargement du SDK Supabase depuis un CDN externe. Cela évite l'erreur « Impossible de contacter le serveur » lorsque le CDN n'est pas accessible depuis le téléphone ou le réseau. La clé utilisée reste uniquement la clé publique/anon.
+
+
+### V21 — chargement du module local
+Les scripts de configuration et d’authentification utilisent maintenant le chemin de base du dépôt GitHub Pages, même lorsque la page est ouverte depuis une route interne comme /admin. Cela corrige le cas où le navigateur cherchait le module dans un sous-dossier et affichait « Le module Supabase n’a pas été chargé ».
