@@ -1,0 +1,64 @@
+BAKTUS ÉLECT SARLU — SITE + APPLICATION CLIENT + APPLICATION ADMIN
+=====================================================================
+
+CONTENU
+- index.html : site public d'origine, conservé.
+- app/ : application CLIENT indépendante.
+- admin/ : application ADMIN indépendante.
+- assets/logo-officiel.png : logo principal officiel, conservé sans modification.
+- assets/branch-logos/ : quatre identités graphiques distinctes pour les branches.
+- supabase-config.js : configuration publique Supabase existante, conservée.
+- SUPABASE-MIGRATION-ADDITIVE.sql : migration additive pour comptes clients, catalogues, commandes et notifications.
+
+LES QUATRE BRANCHES CLIENT
+1. BAKTUS ACADEMY : formations publiées depuis l'administration.
+2. BAKTUS TECH STORE : accessoires et produits physiques, prix, stock et disponibilité.
+3. BAKTUS ÉLECT SERVICES : les six services officiels et les demandes techniques.
+4. BAKTUS DIGITAL : livres, guides et autres produits numériques publiés.
+
+PUBLICATION DES CONTENUS
+Dans BAKTUS ADMIN, connectez-vous avec un compte déjà autorisé, puis utilisez :
+- « BAKTUS ACADEMY — Formations » pour ajouter/modifier/publier les formations.
+- « TECH STORE — Produits physiques » pour les accessoires, prix et stock.
+- « BAKTUS DIGITAL — Produits numériques » pour les ressources numériques.
+- « Academy — Formateurs » pour les formateurs.
+- « Commandes clients » pour consulter les commandes reçues.
+
+COMMANDES ET PAIEMENTS
+L'application client enregistre une demande de commande en statut pending.
+Le paiement électronique n'est PAS activé. Ne confirmez aucun paiement depuis le navigateur.
+Les commandes doivent être validées par l'équipe BAKTUS avant livraison/accès.
+
+INSTALLATION / DÉPLOIEMENT
+1. Décompressez cette archive.
+2. Ouvrez le dossier baktuselect-serv-main.
+3. Remplacez le contenu du dépôt GitHub (branche main) par le contenu de ce dossier.
+4. Conservez bien assets/ et supabase-config.js.
+5. Dans Supabase SQL Editor, exécutez une seule fois SUPABASE-MIGRATION-ADDITIVE.sql après sauvegarde et vérification du schéma.
+6. Vérifiez les trois adresses :
+   Site public : https://baktuselect-serv.github.io/baktuselect-serv/
+   Application client : https://baktuselect-serv.github.io/baktuselect-serv/app/
+   Application admin : https://baktuselect-serv.github.io/baktuselect-serv/admin/
+
+CONSERVATION DE L’ANCIEN ACCÈS ADMIN
+- Le lien déjà présent dans le pied de page du site public (href="./admin/") est conservé à l’identique.
+- Il ouvre toujours l’application ADMIN, à la même adresse /admin/.
+- Le manifeste PWA ADMIN démarre également à /baktuselect-serv/admin/.
+- Ne pas renommer ni déplacer le dossier admin/. Ne pas remplacer ce lien par une autre URL.
+
+COMPTES ET SÉCURITÉ
+- Les clients créent leur propre compte dans l'application CLIENT.
+- Aucun formulaire public ne crée un compte administrateur.
+- L'application ADMIN exige Supabase Auth et public.is_admin().
+- La clé présente dans supabase-config.js est la clé publique anon/publishable ; aucune clé service_role n'est incluse.
+- Les deux applications partagent le projet Supabase, avec des droits séparés par RLS.
+- Le site public historique est conservé à la racine.
+
+INSTALLATION PWA
+Chaque application possède son propre manifeste, son nom et son URL de démarrage.
+Depuis un navigateur compatible, utilisez le menu « Installer l'application » / « Ajouter à l'écran d'accueil ».
+La présence du bouton d'installation dépend du navigateur et de ses critères PWA.
+
+LIMITES DE VÉRIFICATION
+Les fichiers et références locales ont été contrôlés et l'archive a été testée.
+Une validation complète nécessite encore le déploiement GitHub Pages, l'exécution de la migration Supabase et un test avec les comptes réels. Le ZIP ne peut pas garantir à lui seul que les autorisations Supabase actuelles sont déjà configurées.
