@@ -1,7 +1,11 @@
-const CACHE_NAME = "baktus-elect-pwa-v3";
+const CACHE_NAME = "baktus-elect-pwa-v4";
 const BASE = "/baktuselect-serv/";
 const APP_SHELL = [
   BASE,
+  BASE + "app/",
+  BASE + "app/index.html",
+  BASE + "app/client.css",
+  BASE + "app/client.js",
   BASE + "index.html",
   BASE + "app.css",
   BASE + "app.js",
@@ -36,7 +40,7 @@ self.addEventListener("fetch", event => {
   if (request.method !== "GET" || url.origin !== self.location.origin) return;
   if (!url.pathname.startsWith(BASE)) return;
 
-  const isAppCode = /\/(app\.js|app\.css|admin\.js|admin\.css|supabase-config\.js|index\.html|sw\.js)$/.test(url.pathname);
+  const isAppCode = /\/(app\.js|app\.css|admin\.js|admin\.css|client\.js|client\.css|supabase-config\.js|index\.html|sw\.js)$/.test(url.pathname);
 
   if (request.mode === "navigate" || isAppCode) {
     event.respondWith(
