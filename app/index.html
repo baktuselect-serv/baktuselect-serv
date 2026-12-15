@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#202b35">
 <meta name="description" content="Application officielle BAKTUS ÉLECT SARLU : services, devis, inspections, formations et boutique.">
 <title>BAKTUS ÉLECT — Espace Client</title>
-<link rel="manifest" href="../manifest.webmanifest">
+<link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="../assets/logo-officiel.png">
 <link rel="stylesheet" href="./client.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -18,7 +18,7 @@
  <div class="top-actions">
   <label class="lang-label" for="languageSelect">Langue</label>
   <select id="languageSelect" aria-label="Choisir la langue"><option value="fr">Français</option><option value="en">English</option></select>
-  <button id="loginOpen" class="btn outline" type="button">Mon compte</button>
+  <button id="installApp" class="btn outline" type="button" hidden>Installer</button>\n  <button id="loginOpen" class="btn outline" type="button">Mon compte</button>
   <button id="logout" class="btn outline hidden" type="button">Déconnexion</button>
  </div>
 </header>
@@ -80,10 +80,10 @@
 <section class="section" id="universe">
  <div class="section-head"><div><p class="eyebrow">SERVICES NUMÉRIQUES</p><h2>Découvrez nos espaces</h2></div></div>
  <div id="univers" class="cards four">
-  <button class="feature" type="button" data-module="academy"><b>BAKTUS ACADEMY</b><span>Formations, cours, livres et guides pédagogiques.</span></button>
-  <button class="feature" type="button" data-module="store"><b>BAKTUS TECH STORE</b><span>Matériel et accessoires techniques.</span></button>
-  <button class="feature" type="button" data-module="digital"><b>BAKTUS DIGITAL</b><span>Ressources et produits numériques.</span></button>
-  <button class="feature" type="button" data-module="services"><b>Nos services</b><span>Présentation détaillée des six services.</span></button>
+  <button class="feature" type="button" data-module="academy"><img class="branch-logo" src="../assets/branch-logos/academy.svg" alt="Logo BAKTUS Academy"><b>BAKTUS ACADEMY</b><span>Formations, cours, livres et guides pédagogiques.</span></button>
+  <button class="feature" type="button" data-module="store"><img class="branch-logo" src="../assets/branch-logos/tech-store.svg" alt="Logo BAKTUS Tech Store"><b>BAKTUS TECH STORE</b><span>Matériel et accessoires techniques.</span></button>
+  <button class="feature" type="button" data-module="digital"><img class="branch-logo" src="../assets/branch-logos/digital.svg" alt="Logo BAKTUS Digital"><b>BAKTUS DIGITAL</b><span>Ressources et produits numériques.</span></button>
+  <button class="feature" type="button" data-module="services"><img class="branch-logo" src="../assets/branch-logos/elect-services.svg" alt="Logo BAKTUS Élect Services"><b>BAKTUS ÉLECT SERVICES</b><span>Présentation détaillée des six services.</span></button>
  </div>
  <div id="detail" class="detail hidden"><button id="backModules" class="btn outline" type="button">← Retour</button><p id="detailEyebrow" class="eyebrow"></p><h2 id="detailTitle"></h2><p id="detailText"></p><div id="detailContent" class="cards"></div></div>
 </section>
@@ -110,5 +110,5 @@
 </div>
 <script src="../app.js"></script>
 <script src="./client.js"></script>
-<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("../sw.js",{scope:"/baktuselect-serv/"}).catch(err=>console.warn("PWA:",err)));}</script>
+<script>let installPrompt=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;const b=document.getElementById("installApp");if(b){b.hidden=false;b.addEventListener("click",async()=>{installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;b.hidden=true;},{once:true});}});if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("../sw.js",{scope:"/baktuselect-serv/"}).catch(err=>console.warn("PWA:",err)));}</script>
 </body></html>
