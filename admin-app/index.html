@@ -1,11 +1,11 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>BAKTUS ÉLECT - Administration</title>
-</head>
-<body>
-  <h1>BAKTUS ÉLECT - Administration</h1>
-</body>
-</html>
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#071426"><title>BAKTUS ÉLECT — Administration de l’application</title><link rel="stylesheet" href="style.css"><link rel="manifest" href="manifest.webmanifest"><style>.welcome-step{display:none}.welcome-step.active{display:block}.welcome-nav{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:20px}.welcome-count{font-size:13px;color:#e7c15a;font-weight:800;margin-top:12px}</style></head>
+<body><main class="wrap">
+<section class="hero"><img class="logo" src="assets/logo-officiel.png" alt="Logo BAKTUS ÉLECT"><div class="tag">Application Admin indépendante</div>
+<div class="welcome-step active" data-welcome="0"><h1>Bienvenue dans l’administration de l’application BAKTUS ÉLECT</h1><p>Vous accédez à l’espace réservé à la gestion de l’application CLIENT. Cet espace est distinct de l’administration du site internet V22.</p></div>
+<div class="welcome-step" data-welcome="1"><h1>Votre rôle et vos responsabilités</h1><p>Vous êtes chargé de superviser et de mettre à jour les contenus des quatre branches : formations, produits physiques, prestations techniques et ressources numériques. Vous devez traiter les demandes avec sérieux et préserver la confidentialité des informations des clients.</p><p><strong>Rappel de sécurité :</strong> utilisez cet espace uniquement dans le cadre de vos fonctions et ne partagez jamais vos identifiants.</p></div>
+<div class="welcome-nav"><button id="welcomePrev" class="secondary" type="button" onclick="moveWelcome(-1)" disabled>← Précédent</button><button id="welcomeNext" type="button" onclick="moveWelcome(1)">Suivant →</button></div><div class="welcome-count" id="welcomeCount">Étape 1 sur 2</div>
+</section>
+<section id="login" class="panel"><h2>Connexion administrateur de l’application</h2><form id="loginForm"><label>Adresse e-mail administrateur</label><input name="email" type="email" required autocomplete="username"><label>Mot de passe</label><input name="password" type="password" required autocomplete="current-password"><button type="submit">Se connecter</button></form><p id="loginMsg" class="notice" aria-live="polite"></p><p class="muted">Ce compte est indépendant du compte Admin du site V22 et des comptes clients.</p><button class="secondary" type="button" onclick="backToWelcome()">← Retour à l’accueil</button></section>
+<section id="dashboard" class="panel"><h2>Tableau de bord de l’application</h2><p id="who"></p><div class="grid"><article class="card"><h3>BAKTUS ACADEMY</h3><p>Gestion des formations et formateurs.</p></article><article class="card"><h3>BAKTUS TECH STORE</h3><p>Gestion du catalogue physique.</p></article><article class="card"><h3>BAKTUS ÉLECT SERVICES</h3><p>Gestion des services et demandes.</p></article><article class="card"><h3>BAKTUS DIGITAL</h3><p>Gestion des produits numériques.</p></article></div><p class="notice">Les fonctions de publication et de gestion des données nécessitent encore la configuration de tables et de règles d’accès Supabase dédiées.</p><button onclick="logout()">Se déconnecter</button></section>
+<footer>Application Admin indépendante · BAKTUS ÉLECT SARLU</footer></main><script src="../supabase-config.js"></script><script src="../assets/supabase-client.js"></script><script src="app.js"></script></body></html>

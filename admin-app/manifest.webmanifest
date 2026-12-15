@@ -1,0 +1,19 @@
+{
+  "id": "/baktuselect-serv/admin-app/",
+  "name": "BAKTUS ÉLECT Admin",
+  "short_name": "BAKTUS Admin",
+  "start_url": "/baktuselect-serv/admin-app/",
+  "scope": "/baktuselect-serv/admin-app/",
+  "display": "standalone",
+  "background_color": "#f5f6f8",
+  "theme_color": "#071426",
+  "lang": "fr-CD",
+  "icons": [
+    {
+      "src": "/baktuselect-serv/admin-app/assets/logo-officiel.png",
+      "sizes": "any",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
