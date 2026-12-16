@@ -1,1 +1,19 @@
-{"id":"/baktuselect-serv/application-client/","name":"BAKTUS ÉLECT — Client","short_name":"BAKTUS Client","description":"Application client officielle BAKTUS ÉLECT SARLU","start_url":"/baktuselect-serv/application-client/","scope":"/baktuselect-serv/application-client/","display":"standalone","orientation":"portrait","background_color":"#f5f5f2","theme_color":"#172b3d","icons":[{"src":"../assets/logo-officiel.png","sizes":"any","type":"image/png","purpose":"any"}]}
+{
+  "id": "/baktuselect-serv/app/",
+  "name": "BAKTUS ÉLECT Client",
+  "short_name": "BAKTUS Client",
+  "start_url": "/baktuselect-serv/app/",
+  "scope": "/baktuselect-serv/app/",
+  "display": "standalone",
+  "background_color": "#f5f6f8",
+  "theme_color": "#071426",
+  "lang": "fr-CD",
+  "icons": [
+    {
+      "src": "/baktuselect-serv/app/assets/logo-officiel.png",
+      "sizes": "any",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
