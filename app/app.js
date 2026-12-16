@@ -1,0 +1,12 @@
+const $=s=>document.querySelector(s);
+let introIndex=0;
+function renderIntro(){document.querySelectorAll('.intro-page').forEach((p,i)=>p.classList.toggle('active',i===introIndex));$('#prevIntro').disabled=introIndex===0;$('#nextIntro').style.display=introIndex===3?'none':'inline-flex';$('#introStep').textContent=`Étape ${introIndex+1} sur 4`;}
+function moveIntro(delta){introIndex=Math.max(0,Math.min(3,introIndex+delta));renderIntro();}
+function show(id){document.querySelectorAll('.panel').forEach(x=>x.classList.remove('open'));const target=$('#'+id);if(target){target.classList.add('open');target.scrollIntoView({behavior:'smooth',block:'center'});}}
+function backToIntro(){document.querySelectorAll('.panel').forEach(x=>x.classList.remove('open'));document.querySelector('.hero').scrollIntoView({behavior:'smooth',block:'start'});}
+const cfg=window.SUPABASE_CONFIG||{};const client=window.supabase?.createClient(cfg.url,cfg.anonKey);
+function msg(id,t){$(id).textContent=t;}
+$('#signupForm').addEventListener('submit',async e=>{e.preventDefault();if(!client)return msg('#signupMsg','Configuration Supabase introuvable.');const f=new FormData(e.target);let error=null,data=null;try{const r=await fetch(cfg.url.replace(/\/$/,'')+'/auth/v1/signup',{method:'POST',headers:{'apikey':cfg.anonKey,'Content-Type':'application/json'},body:JSON.stringify({email:f.get('email'),password:f.get('password'),data:{full_name:f.get('name'),phone:f.get('phone')}})});data=await r.json();if(!r.ok)error=new Error(data.msg||data.message||data.error_description||'Échec de création du compte');}catch(err){error=err;}msg('#signupMsg',error?error.message:(data?.access_token?'Compte créé. Vous pouvez vous connecter.':'Compte créé. Vérifiez votre e-mail pour confirmer votre adresse.'));if(!error)e.target.reset();});
+$('#loginForm').addEventListener('submit',async e=>{e.preventDefault();if(!client)return msg('#loginMsg','Configuration Supabase introuvable.');const f=new FormData(e.target);const {error}=await client.auth.signInWithPassword({email:f.get('email'),password:f.get('password')});msg('#loginMsg',error?error.message:'Connexion réussie.');if(!error)show('account');});
+async function logout(){await client?.auth.signOut();show('login');}
+renderIntro();
