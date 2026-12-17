@@ -50,3 +50,4 @@ $("#contentForm").addEventListener("submit",async e=>{
 async function archiveItem(id){if(!confirm("Archiver ce contenu ? Il ne sera plus affiché dans cette liste."))return;const {error}=await client.from("app_content").update({active:false,updated_at:new Date().toISOString()}).eq("id",id);if(error){msg($("#contentMsg"),"Erreur : "+error.message);return;}msg($("#contentMsg"),"Contenu archivé.",true);await loadItems()}
 $("#refresh").addEventListener("click",loadItems);
 renderWelcome();
+(async()=>{if(!client)return;const {data}=await client.auth.getSession();if(!data.session)return;const {data:allowed,error}=await client.rpc("is_app_admin");if(!error&&allowed===true){const user=data.session.user;$("#who").textContent=user?.email||"Administrateur";showPanel("dashboard");await loadItems();}else{await client.auth.signOut();showPanel("login");msg($("#loginMsg"),"Session non autorisée ou expirée. Veuillez vous reconnecter.");}})();
