@@ -1,45 +1,25 @@
 <!doctype html>
-<html lang="fr">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#071426"><title>BAKTUS ÉLECT — Application Client</title>
-<link rel="stylesheet" href="style.css"><link rel="manifest" href="manifest.webmanifest">
-<style>
-.intro-page{display:none}.intro-page.active{display:block}.intro-card{background:#fff;border:1px solid #e1e6eb;border-radius:18px;padding:24px;margin:20px 0}.intro-card h2{color:#12253a}.intro-nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:22px}.intro-step{font-size:13px;font-weight:800;color:#7b8794;text-align:center;margin-top:12px}.intro-list{padding-left:22px}.intro-list li{margin:8px 0}.panel .back-intro{margin-top:12px;background:#eef2f6;color:#172333;border:1px solid #d7dee6}
-</style>
-</head>
-<body>
-<main class="wrap">
-<section class="hero">
-<img class="logo" src="assets/logo-officiel.png" alt="Logo BAKTUS ÉLECT">
-<div class="tag">Application officielle · Espace client</div>
-<div class="intro-page active" data-page="0">
-<h1>Bienvenue chez BAKTUS ÉLECT SARLU</h1>
-<p>Nous sommes une entreprise spécialisée dans les solutions électriques et les systèmes techniques. Nous accompagnons les particuliers, les entreprises et les institutions avec professionnalisme, rigueur et le souci du travail bien fait.</p>
-<p>Avant de créer votre compte, découvrez les quatre espaces de l’application et nos domaines d’intervention.</p>
-</div>
-<div class="intro-page" data-page="1">
-<h1>Découvrez nos quatre espaces</h1>
-<p>Un seul compte client vous donne accès aux quatre branches de l’application.</p>
-<ul class="intro-list"><li><strong>BAKTUS ACADEMY :</strong> formations, cours, formateurs, livres et guides pédagogiques.</li><li><strong>BAKTUS TECH STORE :</strong> accessoires et produits technologiques physiques.</li><li><strong>BAKTUS ÉLECT SERVICES :</strong> demandes de devis, inspections et prestations techniques.</li><li><strong>BAKTUS DIGITAL :</strong> livres numériques, guides et ressources digitales.</li></ul>
-</div>
-<div class="intro-page" data-page="2">
-<h1>Nos domaines d’intervention</h1>
-<p>BAKTUS ÉLECT intervient dans six domaines techniques :</p>
-<ol class="intro-list"><li>Électricité industrielle et bâtiment.</li><li>Système solaire et photovoltaïque.</li><li>Climatisation.</li><li>Système de sécurité et vidéosurveillance.</li><li>Installation téléphonique (VoIP/PBX).</li><li>Maintenance technique.</li></ol>
-</div>
-<div class="intro-page" data-page="3">
-<h1>Votre espace client</h1>
-<p>Vous êtes arrivé à la dernière étape de présentation. Vous pouvez maintenant créer votre compte client ou vous connecter si vous en possédez déjà un.</p>
-<div class="actions"><button onclick="show('signup')">Créer mon compte</button><button class="secondary" onclick="show('login')">Se connecter</button></div>
-</div>
-<div class="intro-nav"><button class="secondary" id="prevIntro" type="button" onclick="moveIntro(-1)" disabled>← Précédent</button><button id="nextIntro" type="button" onclick="moveIntro(1)">Suivant →</button></div>
-<div class="intro-step" id="introStep" aria-live="polite">Étape 1 sur 4</div>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f7f2e8"><meta name="description" content="Application officielle BAKTUS ÉLECT — espace client"><title>BAKTUS CLIENT</title><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="style.css"></head>
+<body><main class="app-shell">
+<section class="welcome-card" id="welcome">
+ <img class="brand-logo" src="../assets/logo-officiel.png" alt="Logo officiel BAKTUS ÉLECT">
+ <div class="eyebrow">APPLICATION CLIENT</div><h1>Bienvenue chez<br><span>BAKTUS ÉLECT</span></h1>
+ <p class="lead">Vos services, formations et produits réunis dans un seul espace.</p>
+ <div class="branch-grid">
+  <article class="branch-card"><span class="branch-symbol">▱</span><strong>BAKTUS<br>ACADEMY</strong></article>
+  <article class="branch-card"><span class="branch-symbol">🛒</span><strong>BAKTUS<br>TECH STORE</strong></article>
+  <article class="branch-card"><span class="branch-symbol">⚙</span><strong>BAKTUS ÉLECT<br>SERVICES</strong></article>
+  <article class="branch-card"><span class="branch-symbol">▣</span><strong>BAKTUS<br>DIGITAL</strong></article>
+ </div>
+ <div class="welcome-actions"><button class="btn btn-gold" type="button" onclick="showPanel('signup')">♙ Créer mon compte</button><button class="btn btn-light" type="button" onclick="showPanel('login')">↪ Se connecter</button></div>
+ <div class="bottom-ribbon">Ensemble, un avenir plus connecté</div>
 </section>
-<section id="signup" class="panel"><h2>Créer un compte client</h2><form id="signupForm"><label>Nom complet</label><input name="name" required autocomplete="name"><label>Téléphone</label><input name="phone" required autocomplete="tel"><label>Adresse e-mail</label><input name="email" type="email" required autocomplete="email"><label>Mot de passe</label><input name="password" type="password" minlength="8" required autocomplete="new-password"><button type="submit">Créer mon compte</button></form><p id="signupMsg" class="notice" aria-live="polite"></p><button class="back-intro" type="button" onclick="backToIntro()">← Retour à la présentation</button></section>
-<section id="login" class="panel"><h2>Connexion client</h2><form id="loginForm"><label>Adresse e-mail</label><input name="email" type="email" required autocomplete="email"><label>Mot de passe</label><input name="password" type="password" required autocomplete="current-password"><button type="submit">Se connecter</button></form><p id="loginMsg" class="notice" aria-live="polite"></p><button class="back-intro" type="button" onclick="backToIntro()">← Retour à la présentation</button></section>
-<section id="account" class="panel"><h2>Votre espace client</h2><p>Connexion réussie. Votre compte est prêt.</p><button onclick="logout()">Se déconnecter</button></section>
-<footer>BAKTUS ÉLECT SARLU · +243 996 539 590 · baktuselect@gmail.com</footer>
-</main>
-<script src="../supabase-config.js"></script><script src="../assets/supabase-client.js"></script><script src="app.js"></script>
-</body></html>
+<section id="signup" class="form-panel"><h2>Créer mon compte client</h2><p class="muted">Renseignez vos informations pour accéder à votre espace.</p><form id="signupForm"><label>Nom complet</label><input name="name" required autocomplete="name"><label>Téléphone</label><input name="phone" required autocomplete="tel"><label>Adresse e-mail</label><input name="email" type="email" required autocomplete="email"><label>Mot de passe (8 caractères minimum)</label><input name="password" type="password" minlength="8" required autocomplete="new-password"><button class="btn btn-gold full" type="submit">Créer mon compte</button></form><p id="signupMsg" class="notice" aria-live="polite"></p><button class="text-link" type="button" onclick="backWelcome()">← Retour</button></section>
+<section id="login" class="form-panel"><h2>Se connecter</h2><form id="loginForm"><label>Adresse e-mail</label><input name="email" type="email" required autocomplete="email"><label>Mot de passe</label><input name="password" type="password" required autocomplete="current-password"><button class="btn btn-gold full" type="submit">Se connecter</button></form><button class="text-link" type="button" onclick="showPanel('recover')">Mot de passe oublié ?</button><p id="loginMsg" class="notice" aria-live="polite"></p><button class="text-link" type="button" onclick="backWelcome()">← Retour à l’accueil</button></section>
+<section id="recover" class="form-panel"><h2>Réinitialiser le mot de passe</h2><p class="muted">Un lien de réinitialisation sera envoyé à votre adresse e-mail.</p><form id="recoverForm"><label>Adresse e-mail</label><input name="email" type="email" required><button class="btn btn-gold full" type="submit">Envoyer le lien</button></form><p id="recoverMsg" class="notice" aria-live="polite"></p><button class="text-link" type="button" onclick="showPanel('login')">← Retour à la connexion</button></section>
+<section id="newPassword" class="form-panel"><h2>Nouveau mot de passe</h2><form id="newPasswordForm"><label>Nouveau mot de passe</label><input name="password" type="password" minlength="8" required><button class="btn btn-gold full" type="submit">Enregistrer le mot de passe</button></form><p id="newPasswordMsg" class="notice" aria-live="polite"></p></section>
+<section id="account" class="account-panel"><header class="account-head"><img src="../assets/logo-officiel.png" alt="BAKTUS ÉLECT"><div><small>ESPACE PERSONNEL</small><h2>Mon compte client</h2></div></header><div class="account-welcome"><span class="avatar">BE</span><div><strong id="clientName">Bienvenue</strong><p id="clientEmail" class="muted"></p></div></div><div class="account-actions"><button class="account-action" type="button" onclick="showSettings()"><span>⚙</span><div><strong>Paramètres</strong><small>Modifier mes informations personnelles</small></div><b>›</b></button><button class="account-action" type="button" onclick="showPanel('passwordSettings')"><span>♙</span><div><strong>Sécurité et mot de passe</strong><small>Mettre à jour mon mot de passe</small></div><b>›</b></button></div><h3>Mes espaces</h3><div class="mini-branches"><span>BAKTUS ACADEMY</span><span>BAKTUS TECH STORE</span><span>BAKTUS ÉLECT SERVICES</span><span>BAKTUS DIGITAL</span></div><button id="logoutBtn" class="btn btn-logout full" type="button">↪ Déconnexion</button></section>
+<section id="settings" class="form-panel"><h2>Paramètres du compte</h2><form id="settingsForm"><label>Nom complet</label><input name="name" required><label>Téléphone</label><input name="phone"><label>Adresse e-mail</label><input name="email" type="email" disabled><button class="btn btn-gold full" type="submit">Enregistrer les modifications</button></form><p id="settingsMsg" class="notice" aria-live="polite"></p><button class="text-link" type="button" onclick="showPanel('account')">← Retour à mon compte</button></section>
+<section id="passwordSettings" class="form-panel"><h2>Changer mon mot de passe</h2><form id="passwordForm"><label>Nouveau mot de passe</label><input name="password" type="password" minlength="8" required><button class="btn btn-gold full" type="submit">Modifier le mot de passe</button></form><p id="passwordMsg" class="notice" aria-live="polite"></p><button class="text-link" type="button" onclick="showPanel('account')">← Retour à mon compte</button></section>
+<footer>BAKTUS ÉLECT SARLU · +243 996 539 590 · baktuselect@gmail.com</footer></main>
+<script src="../supabase-config.js"></script><script src="../assets/supabase-client.js"></script><script src="app.js"></script></body></html>
