@@ -1,7 +1,7 @@
 const $=s=>document.querySelector(s);
 const cfg=window.SUPABASE_CONFIG||{};
 const client=window.supabase?.createClient(cfg.url,cfg.anonKey);
-const APP_URL=location.origin+location.pathname;
+const APP_URL='https://baktuselect-serv.github.io/baktuselect-serv/app/';
 function showPanel(id){document.querySelectorAll('.form-panel,.account-panel').forEach(x=>x.classList.remove('open'));$('#welcome').style.display='none';const el=$('#'+id);if(el)el.classList.add('open');window.scrollTo({top:0,behavior:'smooth'});}
 function backWelcome(){document.querySelectorAll('.form-panel,.account-panel').forEach(x=>x.classList.remove('open'));$('#welcome').style.display='block';window.scrollTo({top:0,behavior:'smooth'});}
 function note(id,t,ok=false){const el=$(id);if(!el)return;el.textContent=t;el.style.color=ok?'#16734f':'#9b3038';}
