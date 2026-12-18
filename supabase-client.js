@@ -9,13 +9,17 @@
   function headers(access){const h={'apikey':cfg.anonKey,'Content-Type':'application/json','Accept':'application/json'};if(access)h.Authorization='Bearer '+access;return h}
   async function request(url,options={}){
     let r;
-    const controller=new AbortController();
-    const timer=setTimeout(()=>controller.abort(),25000);
-    try{r=await fetch(url,{...options,signal:controller.signal})}
-    catch(e){const x=new Error(e?.name==='AbortError'?'Délai dépassé : Supabase ne répond pas après 25 secondes.':'Failed to fetch');x.code=e?.name==='AbortError'?'REQUEST_TIMEOUT':'NETWORK_ERROR';throw x}
-    finally{clearTimeout(timer)}
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 20000);
+    try {
+      r = await fetch(url, {...options, signal: controller.signal});
+    } catch(e) {
+      const x = new Error(e?.name === 'AbortError' ? 'La demande a dépassé 20 secondes. Vérifiez votre connexion Internet puis réessayez.' : 'Connexion réseau impossible. Vérifiez votre Internet puis réessayez.');
+      x.code = e?.name === 'AbortError' ? 'REQUEST_TIMEOUT' : 'NETWORK_ERROR';
+      throw x;
+    } finally { clearTimeout(timer); }
     const txt=await r.text();let data=null;try{data=txt?JSON.parse(txt):null}catch(e){data=txt||null}
-    if(!r.ok){const msg=(data&&data.message)||(data&&data.error_description)||(data&&data.error)||(typeof data==='string'?data:'HTTP '+r.status);const e=new Error(msg);e.status=r.status;e.code=data?.code||data?.error_code;throw e}
+    if(!r.ok){const msg=(data&&data.msg)||(data&&data.message)||(data&&data.error_description)||(data&&data.error)||(typeof data==='string'?data:'HTTP '+r.status);const e=new Error(msg);e.status=r.status;e.code=data?.code||data?.error_code;throw e}
     return data;
   }
   function saveSession(session){if(session?.expires_in&&!session.expires_at)session.expires_at=Math.floor(Date.now()/1000)+Number(session.expires_in);try{localStorage.setItem(STORAGE,JSON.stringify(session))}catch(e){};return session}
