@@ -9,7 +9,11 @@
   function headers(access){const h={'apikey':cfg.anonKey,'Content-Type':'application/json','Accept':'application/json'};if(access)h.Authorization='Bearer '+access;return h}
   async function request(url,options={}){
     let r;
-    try{r=await fetch(url,options)}catch(e){const x=new Error('Failed to fetch');x.code='NETWORK_ERROR';throw x}
+    const controller=new AbortController();
+    const timer=setTimeout(()=>controller.abort(),25000);
+    try{r=await fetch(url,{...options,signal:controller.signal})}
+    catch(e){const x=new Error(e?.name==='AbortError'?'Délai dépassé : Supabase ne répond pas après 25 secondes.':'Failed to fetch');x.code=e?.name==='AbortError'?'REQUEST_TIMEOUT':'NETWORK_ERROR';throw x}
+    finally{clearTimeout(timer)}
     const txt=await r.text();let data=null;try{data=txt?JSON.parse(txt):null}catch(e){data=txt||null}
     if(!r.ok){const msg=(data&&data.message)||(data&&data.error_description)||(data&&data.error)||(typeof data==='string'?data:'HTTP '+r.status);const e=new Error(msg);e.status=r.status;e.code=data?.code||data?.error_code;throw e}
     return data;
