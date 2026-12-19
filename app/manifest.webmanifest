@@ -2,15 +2,17 @@
   "id": "/baktuselect-serv/app/",
   "name": "BAKTUS ÉLECT Client",
   "short_name": "BAKTUS Client",
+  "description": "Application officielle des clients BAKTUS ÉLECT SARLU.",
   "start_url": "/baktuselect-serv/app/",
   "scope": "/baktuselect-serv/app/",
   "display": "standalone",
-  "background_color": "#f5f6f8",
-  "theme_color": "#071426",
+  "orientation": "portrait",
+  "background_color": "#f7f2e8",
+  "theme_color": "#202b35",
   "lang": "fr-CD",
   "icons": [
     {
-      "src": "/baktuselect-serv/app/assets/logo-officiel.png",
+      "src": "/baktuselect-serv/assets/logo-officiel.png",
       "sizes": "any",
       "type": "image/png",
       "purpose": "any"

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f7f2e8"><meta name="description" content="Application officielle BAKTUS ÉLECT — espace client"><title>BAKTUS CLIENT</title><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="style.css"></head>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#202b35"><meta name="description" content="Application officielle BAKTUS ÉLECT — espace client"><title>BAKTUS CLIENT</title><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="style.css"></head>
 <body><main class="app-shell">
 <section class="welcome-card" id="welcome">
  <img class="brand-logo" src="../assets/logo-officiel.png" alt="Logo officiel BAKTUS ÉLECT">
@@ -22,4 +22,12 @@
 <section id="settings" class="form-panel"><h2>Paramètres du compte</h2><form id="settingsForm"><label>Nom complet</label><input name="name" required><label>Téléphone</label><input name="phone"><label>Adresse e-mail</label><input name="email" type="email" disabled><button class="btn btn-gold full" type="submit">Enregistrer les modifications</button></form><p id="settingsMsg" class="notice" aria-live="polite"></p><button class="text-link" type="button" onclick="showPanel('account')">← Retour à mon compte</button></section>
 <section id="passwordSettings" class="form-panel"><h2>Changer mon mot de passe</h2><form id="passwordForm"><label>Nouveau mot de passe</label><div class="password-wrap"><input id="settingsPassword" name="password" type="password" minlength="8" required><button class="toggle-password" type="button" data-toggle-password="settingsPassword" aria-label="Afficher le mot de passe" aria-pressed="false">Afficher</button></div><button class="btn btn-gold full" type="submit">Modifier le mot de passe</button></form><p id="passwordMsg" class="notice" aria-live="polite"></p><button class="text-link" type="button" onclick="showPanel('account')">← Retour à mon compte</button></section>
 <footer>BAKTUS ÉLECT SARLU · +243 996 539 590 · baktuselect@gmail.com</footer></main>
-<script src="../supabase-config.js"></script><script src="../assets/supabase-client.js"></script><script src="app.js"></script></body></html>
+<script src="../supabase-config.js"></script><script src="../assets/supabase-client.js"></script><script src="app.js"></script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js", {scope: "./"})
+      .catch(error => console.error("Installation PWA CLIENT :", error));
+  });
+}
+</script></body></html>
