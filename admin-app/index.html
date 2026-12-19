@@ -2,13 +2,14 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#101b2d"><title>BAKTUS ÉLECT — Administration de l’application</title>
+<meta name="theme-color" content="#101b2d"><meta name="description" content="Administration indépendante de l’application BAKTUS ÉLECT">
+<title>BAKTUS ÉLECT — Administration de l’application</title>
 <link rel="stylesheet" href="style.css"><link rel="manifest" href="manifest.webmanifest">
 </head>
 <body>
 <main class="shell">
 <section class="welcome" id="welcome">
-  <div class="brand"><img class="logo" src="assets/logo-officiel.png" alt="Logo officiel BAKTUS ÉLECT" onerror="this.onerror=null;this.src='../assets/logo-officiel.png'"></div>
+  <div class="brand"><img class="logo" src="../assets/logo-officiel.png" alt="Logo officiel BAKTUS ÉLECT"></div>
   <div class="eyebrow">APPLICATION ADMIN INDÉPENDANTE</div><div class="admin-shield" aria-hidden="true">♙<span>✓</span></div>
   <div class="welcome-step active" data-welcome="0">
     <h1>Bienvenue dans l’administration de BAKTUS ÉLECT</h1>
@@ -22,7 +23,6 @@
   <div class="welcome-nav"><button id="welcomePrev" class="btn btn-outline" type="button">← Précédent</button><button id="welcomeNext" class="btn btn-gold" type="button">Suivant →</button></div>
   <div class="step-count" id="welcomeCount">Étape 1 sur 2</div>
 </section>
-
 <section id="login" class="login panel">
   <div class="section-kicker">ACCÈS SÉCURISÉ</div><h2>Connexion administrateur</h2>
   <p class="sub">Connectez-vous avec le compte administrateur propre à l’application.</p>
@@ -30,10 +30,9 @@
   <p id="loginMsg" class="feedback" aria-live="polite"></p><button class="text-btn" id="backWelcome" type="button">← Retour à l’accueil</button>
   <p class="small-note">Ce compte est distinct du compte administrateur du site et des comptes clients.</p>
 </section>
-
 <section id="dashboard" class="dashboard panel">
   <header class="dash-head">
-    <div class="dash-brand"><img src="assets/logo-officiel.png" alt="BAKTUS ÉLECT" onerror="this.onerror=null;this.src='../assets/logo-officiel.png'"><div><span>ESPACE DE GESTION</span><strong>BAKTUS ÉLECT</strong></div></div>
+    <div class="dash-brand"><img src="../assets/logo-officiel.png" alt="BAKTUS ÉLECT"><div><span>ESPACE DE GESTION</span><strong>BAKTUS ÉLECT</strong></div></div>
     <div class="account"><span id="who"></span><button id="logout" class="btn btn-outline small-btn" type="button">Déconnexion</button></div>
   </header>
   <div class="dash-intro"><div><div class="section-kicker">TABLEAU DE BORD</div><h1>Gestion de l’application</h1><p>Choisissez une branche pour gérer ses contenus.</p></div><div class="total"><strong id="totalCount">0</strong><span>contenus enregistrés</span></div></div>
@@ -67,4 +66,12 @@
 <footer>BAKTUS ÉLECT SARLU <span>•</span> Sécurité · Contrôle · Performance</footer>
 </main>
 <script src="../supabase-config.js"></script><script src="../assets/supabase-client.js"></script><script src="app.js"></script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js", {scope: "./"})
+      .catch(error => console.error("Installation PWA ADMIN :", error));
+  });
+}
+</script>
 </body></html>

@@ -2,15 +2,17 @@
   "id": "/baktuselect-serv/admin-app/",
   "name": "BAKTUS ÉLECT — Administration",
   "short_name": "BAKTUS Admin",
+  "description": "Application indépendante de gestion de BAKTUS ÉLECT SARLU.",
   "start_url": "/baktuselect-serv/admin-app/",
   "scope": "/baktuselect-serv/admin-app/",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#f4f6f9",
   "theme_color": "#101b2d",
   "lang": "fr-CD",
   "icons": [
     {
-      "src": "/baktuselect-serv/admin-app/assets/logo-officiel.png",
+      "src": "/baktuselect-serv/assets/logo-officiel.png",
       "sizes": "any",
       "type": "image/png",
       "purpose": "any"
