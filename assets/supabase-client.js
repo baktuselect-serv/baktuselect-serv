@@ -1,75 +1,154 @@
-/* BAKTUS ÉLECT - lightweight Supabase REST/Auth client.
-   Local implementation avoids dependence on a third-party CDN for the admin login.
-   It uses only the public anon/publishable key from supabase-config.js. */
-(function(){
-  const STORAGE='baktus-supabase-session-v1';
-  const cfg=window.SUPABASE_CONFIG||window.BAKTUS_SUPABASE||{};
-  function base(){return String(cfg.url||'').replace(/\/$/,'')}
-  function headers(access){const h={'apikey':cfg.anonKey,'Content-Type':'application/json','Accept':'application/json'};if(access)h.Authorization='Bearer '+access;return h}
-  async function request(url,options={}){
-    let r;
-    try{r=await fetch(url,options)}catch(e){const x=new Error('Failed to fetch');x.code='NETWORK_ERROR';throw x}
-    const txt=await r.text();let data=null;try{data=txt?JSON.parse(txt):null}catch(e){data=txt||null}
-    if(!r.ok){const msg=(data&&data.message)||(data&&data.error_description)||(data&&data.error)||(typeof data==='string'?data:'HTTP '+r.status);const e=new Error(msg);e.status=r.status;e.code=data?.code||data?.error_code;throw e}
+/* BAKTUS ÉLECT - client Supabase léger, compatible avec l'application CLIENT.
+   Utilise uniquement la clé publique anon/publishable du projet. */
+(function () {
+  const STORAGE = 'baktus-supabase-session-v2';
+  const cfg = window.SUPABASE_CONFIG || window.BAKTUS_SUPABASE || {};
+  function base() { return String(cfg.url || '').replace(/\/$/, ''); }
+  function headers(access) {
+    const h = { apikey: cfg.anonKey, 'Content-Type': 'application/json', Accept: 'application/json' };
+    if (access) h.Authorization = 'Bearer ' + access;
+    return h;
+  }
+  async function request(url, options = {}) {
+    let response;
+    try { response = await fetch(url, options); }
+    catch (_) { throw new Error('Connexion réseau impossible. Vérifiez Internet puis réessayez.'); }
+    const raw = await response.text();
+    let data = null;
+    try { data = raw ? JSON.parse(raw) : null; } catch (_) { data = raw; }
+    if (!response.ok) {
+      const err = new Error(data?.msg || data?.message || data?.error_description || data?.error || ('HTTP ' + response.status));
+      err.status = response.status;
+      err.code = data?.code || data?.error_code;
+      throw err;
+    }
     return data;
   }
-  function saveSession(session){try{sessionStorage.setItem(STORAGE,JSON.stringify(session))}catch(e){};return session}
-  function readSession(){try{const x=sessionStorage.getItem(STORAGE);return x?JSON.parse(x):null}catch(e){return null}}
-  function clearSession(){try{sessionStorage.removeItem(STORAGE)}catch(e){}}
-  function auth(){
+  function saveSession(session) {
+    try { localStorage.setItem(STORAGE, JSON.stringify(session)); } catch (_) {}
+    return session;
+  }
+  function readSession() {
+    try { return JSON.parse(localStorage.getItem(STORAGE) || 'null'); } catch (_) { return null; }
+  }
+  function clearSession() { try { localStorage.removeItem(STORAGE); } catch (_) {} }
+  function auth() {
     return {
-      async signInWithPassword({email,password}){
-        try{
-          const data=await request(base()+'/auth/v1/token?grant_type=password',{method:'POST',headers:headers(),body:JSON.stringify({email,password})});
-          if(data?.access_token) saveSession(data);
-          return {data:{user:data?.user||null,session:data||null},error:null};
-        }catch(e){return {data:{user:null,session:null},error:e}}
+      async signUp({ email, password, options = {} }) {
+        try {
+          const data = await request(base() + '/auth/v1/signup', {
+            method: 'POST', headers: headers(),
+            body: JSON.stringify({ email, password, data: options.data || {} })
+          });
+          if (data?.access_token) saveSession(data);
+          return { data: { user: data?.user || data, session: data?.access_token ? data : null }, error: null };
+        } catch (error) { return { data: { user: null, session: null }, error }; }
       },
-      async getSession(){return {data:{session:readSession()},error:null}},
-      async signOut(){clearSession();return {error:null}},
-      async resetPasswordForEmail(email,{redirectTo}={}){
-        try{await request(base()+'/auth/v1/recover',{method:'POST',headers:headers(),body:JSON.stringify({email,redirect_to:redirectTo})});return {error:null}}
-        catch(e){return {error:e}}
+      async signInWithPassword({ email, password }) {
+        try {
+          const data = await request(base() + '/auth/v1/token?grant_type=password', {
+            method: 'POST', headers: headers(), body: JSON.stringify({ email, password })
+          });
+          if (data?.access_token) saveSession(data);
+          return { data: { user: data?.user || null, session: data || null }, error: null };
+        } catch (error) { return { data: { user: null, session: null }, error }; }
+      },
+      async getSession() { return { data: { session: readSession() }, error: null }; },
+      async setSession(session) {
+        try {
+          if (!session?.access_token || !session?.refresh_token) throw new Error('Le lien de récupération est incomplet ou expiré.');
+          const user = session.user || await request(base() + '/auth/v1/user', {
+            method: 'GET', headers: headers(session.access_token)
+          });
+          const saved = saveSession({ ...session, user });
+          return { data: { session: saved, user }, error: null };
+        } catch (error) { return { data: { session: null, user: null }, error }; }
+      },
+      async exchangeCodeForSession() {
+        return { data: { session: null, user: null }, error: new Error('Ce lien utilise un format de connexion non pris en charge. Demandez un nouveau lien de récupération.') };
+      },
+      async updateUser(attributes) {
+        try {
+          const session = readSession();
+          if (!session?.access_token) throw new Error('Votre session a expiré. Connectez-vous à nouveau.');
+          const user = await request(base() + '/auth/v1/user', {
+            method: 'PUT', headers: headers(session.access_token), body: JSON.stringify(attributes)
+          });
+          const updated = { ...session, user };
+          saveSession(updated);
+          return { data: { user }, error: null };
+        } catch (error) { return { data: { user: null }, error }; }
+      },
+      async signOut() {
+        const session = readSession();
+        try {
+          if (session?.access_token) await request(base() + '/auth/v1/logout', { method: 'POST', headers: headers(session.access_token) });
+        } catch (_) {}
+        clearSession();
+        return { error: null };
+      },
+      async resetPasswordForEmail(email, { redirectTo } = {}) {
+        try {
+          // Supabase attend redirect_to dans l'URL de /recover, pas dans le JSON.
+          const url = new URL(base() + '/auth/v1/recover');
+          if (redirectTo) url.searchParams.set('redirect_to', redirectTo);
+          await request(url.toString(), {
+            method: 'POST', headers: headers(), body: JSON.stringify({ email })
+          });
+          return { error: null };
+        } catch (error) { return { error }; }
       }
-    }
+    };
   }
-  function builder(table){
-    let op='select', body=null, filters=[], orderSpec=null, limitN=null, selectSpec='*';
-    const b={
-      select(s='*'){op='select';selectSpec=s;return b},
-      insert(v){op='insert';body=v;return b},
-      update(v){op='update';body=v;return b},
-      eq(col,val){filters.push([col,val]);return b},
-      order(col,{ascending=true}={}){orderSpec={col,ascending};return b},
-      limit(n){limitN=n;return b},
-      then(resolve,reject){return b.exec().then(resolve,reject)},
-      catch(reject){return b.exec().catch(reject)},
-      async exec(){
-        try{
-          const session=readSession(); const access=session?.access_token;
-          let url=base()+'/rest/v1/'+encodeURIComponent(table); const qs=[];
-          if(op==='select'){
-            qs.push('select='+encodeURIComponent(selectSpec));
-            filters.forEach(([c,v])=>qs.push(encodeURIComponent(c)+'=eq.'+encodeURIComponent(String(v))));
-            if(orderSpec) qs.push('order='+encodeURIComponent(orderSpec.col)+'.'+(orderSpec.ascending?'asc':'desc'));
-            if(limitN!=null) qs.push('limit='+encodeURIComponent(limitN));
-            if(qs.length) url+='?'+qs.join('&');
-            const data=await request(url,{method:'GET',headers:headers(access)});return {data:Array.isArray(data)?data:(data==null?[]:[data]),error:null};
+  function builder(table) {
+    let op = 'select', body = null, filters = [], orderSpec = null, limitN = null, selectSpec = '*';
+    const b = {
+      select(s = '*') { op = 'select'; selectSpec = s; return b; },
+      insert(v) { op = 'insert'; body = v; return b; },
+      update(v) { op = 'update'; body = v; return b; },
+      eq(col, val) { filters.push([col, val]); return b; },
+      order(col, { ascending = true } = {}) { orderSpec = { col, ascending }; return b; },
+      limit(n) { limitN = n; return b; },
+      then(resolve, reject) { return b.exec().then(resolve, reject); },
+      catch(reject) { return b.exec().catch(reject); },
+      async exec() {
+        try {
+          const session = readSession();
+          const access = session?.access_token;
+          let url = base() + '/rest/v1/' + encodeURIComponent(table);
+          const qs = [];
+          if (op === 'select') {
+            qs.push('select=' + encodeURIComponent(selectSpec));
+            filters.forEach(([c, v]) => qs.push(encodeURIComponent(c) + '=eq.' + encodeURIComponent(String(v))));
+            if (orderSpec) qs.push('order=' + encodeURIComponent(orderSpec.col) + '.' + (orderSpec.ascending ? 'asc' : 'desc'));
+            if (limitN != null) qs.push('limit=' + encodeURIComponent(limitN));
+            if (qs.length) url += '?' + qs.join('&');
+            const data = await request(url, { method: 'GET', headers: headers(access) });
+            return { data: Array.isArray(data) ? data : (data == null ? [] : [data]), error: null };
           }
-          filters.forEach(([c,v])=>qs.push(encodeURIComponent(c)+'=eq.'+encodeURIComponent(String(v))));
-          if(qs.length) url+='?'+qs.join('&');
-          const data=await request(url,{method:op==='insert'?'POST':'PATCH',headers:{...headers(access),'Prefer':op==='insert'?'return=representation':'return=representation'},body:JSON.stringify(body)});
-          return {data:Array.isArray(data)?data:data,error:null};
-        }catch(error){return {data:null,error}}
+          filters.forEach(([c, v]) => qs.push(encodeURIComponent(c) + '=eq.' + encodeURIComponent(String(v))));
+          if (qs.length) url += '?' + qs.join('&');
+          const data = await request(url, { method: op === 'insert' ? 'POST' : 'PATCH', headers: { ...headers(access), Prefer: 'return=representation' }, body: JSON.stringify(body) });
+          return { data, error: null };
+        } catch (error) { return { data: null, error }; }
       }
-    };return b;
+    };
+    return b;
   }
-  function createClient(url,anonKey){
-    // Keep config supplied by supabase-config.js authoritative.
-    return {auth:auth(),from:(table)=>builder(table),rpc:async(name,args={})=>{
-      try{const session=readSession();const data=await request(base()+'/rest/v1/rpc/'+encodeURIComponent(name),{method:'POST',headers:headers(session?.access_token),body:JSON.stringify(args||{})});return {data,error:null}}
-      catch(error){return {data:null,error}}
-    }};
+  function createClient() {
+    return {
+      auth: auth(),
+      from: table => builder(table),
+      async rpc(name, args = {}) {
+        try {
+          const session = readSession();
+          const data = await request(base() + '/rest/v1/rpc/' + encodeURIComponent(name), {
+            method: 'POST', headers: headers(session?.access_token), body: JSON.stringify(args || {})
+          });
+          return { data, error: null };
+        } catch (error) { return { data: null, error }; }
+      }
+    };
   }
-  window.supabase={createClient};
+  window.supabase = { createClient };
 })();
