@@ -8,14 +8,20 @@
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#f7f2e8",
-  "theme_color": "#202b35",
+  "theme_color": "#14243A",
   "lang": "fr-CD",
   "icons": [
     {
-      "src": "/baktuselect-serv/assets/logo-officiel.png",
-      "sizes": "any",
+      "src": "/baktuselect-serv/app/icons/client-192.png",
+      "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
+    },
+    {
+      "src": "/baktuselect-serv/app/icons/client-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }

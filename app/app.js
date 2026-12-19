@@ -95,6 +95,7 @@ document.addEventListener('click', e => {
 
 function paintAccount(user) {
   const meta = user?.user_metadata || {};
+  renderProfilePhoto(meta.avatar_url || '');
   $('#clientName').textContent = meta.full_name || 'Client BAKTUS';
   $('#clientEmail').textContent = user?.email || '';
   $('#settingsForm').elements.name.value = meta.full_name || '';
@@ -259,6 +260,90 @@ $('#logoutBtn').addEventListener('click', async () => {
 function showSettings() {
   showPanel('settings');
 }
+
+// Photo de profil : stockage privé par dossier utilisateur dans Supabase Storage.
+function renderProfilePhoto(url) {
+  const img = $('#profilePhoto');
+  const fallback = $('#profileInitials');
+  if (!img || !fallback) return;
+  if (url) {
+    img.src = url;
+    img.classList.add('visible');
+    fallback.classList.add('hidden');
+  } else {
+    img.removeAttribute('src');
+    img.classList.remove('visible');
+    fallback.classList.remove('hidden');
+  }
+}
+
+$('#profilePhotoInput')?.addEventListener('change', async e => {
+  const file = e.target.files?.[0];
+  e.target.value = '';
+  if (!file) return;
+  if (!['image/jpeg','image/png','image/webp'].includes(file.type)) {
+    alert('Choisissez une image JPG, PNG ou WEBP.'); return;
+  }
+  if (file.size > 5 * 1024 * 1024) {
+    alert('La photo ne doit pas dépasser 5 Mo.'); return;
+  }
+  const { data: sessionData } = await client.auth.getSession();
+  const user = sessionData.session?.user;
+  if (!user) return alert('Reconnectez-vous pour modifier votre photo.');
+  const ext = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg';
+  const path = `${user.id}/avatar.${ext}`;
+  const button = document.querySelector('.photo-button');
+  if (button) button.textContent = 'Téléversement…';
+  try {
+    const { error: uploadError } = await client.storage.from('avatars').upload(path, file, { upsert: true, contentType: file.type, cacheControl: '3600' });
+    if (uploadError) throw uploadError;
+    const { data: publicData } = client.storage.from('avatars').getPublicUrl(path);
+    const avatarUrl = `${publicData.publicUrl}?v=${Date.now()}`;
+    const { data, error } = await client.auth.updateUser({ data: { avatar_url: avatarUrl } });
+    if (error) throw error;
+    paintAccount(data.user);
+  } catch (err) {
+    alert('Impossible d’enregistrer la photo : ' + friendly(err) + '. Vérifiez que la migration SQL BAKTUS a été exécutée.');
+  } finally {
+    if (button) button.textContent = 'Changer la photo';
+  }
+});
+
+$('#deletePhotoBtn')?.addEventListener('click', async () => {
+  const { data: sessionData } = await client.auth.getSession();
+  const user = sessionData.session?.user;
+  if (!user || !user.user_metadata?.avatar_url) return;
+  if (!confirm('Supprimer votre photo de profil ?')) return;
+  try {
+    const { data: files, error: listError } = await client.storage.from('avatars').list(user.id);
+    if (listError) throw listError;
+    const paths = (files || []).map(f => `${user.id}/${f.name}`);
+    if (paths.length) {
+      const { error } = await client.storage.from('avatars').remove(paths);
+      if (error) throw error;
+    }
+    const { data, error } = await client.auth.updateUser({ data: { avatar_url: null } });
+    if (error) throw error;
+    paintAccount(data.user);
+  } catch (err) {
+    alert('Impossible de supprimer la photo : ' + friendly(err));
+  }
+});
+
+const clientBranchNames = { academy:'BAKTUS ACADEMY', tech:'BAKTUS TECH STORE', services:'BAKTUS ÉLECT SERVICES', digital:'BAKTUS DIGITAL' };
+async function viewBranch(branch) {
+  showPanel('branchContent');
+  $('#branchContentTitle').textContent = clientBranchNames[branch] || 'BAKTUS';
+  const holder = $('#clientContentList');
+  holder.innerHTML = '<p class="notice">Chargement des contenus…</p>';
+  if (!client) { holder.textContent = 'Service temporairement indisponible.'; return; }
+  const { data, error } = await client.from('app_content').select('id,title,description,price,image_url,resource_url,content_type').eq('branch', branch).eq('active', true).order('created_at', { ascending: false });
+  if (error) { holder.innerHTML = '<p class="notice">Les contenus ne sont pas encore disponibles. L’administrateur doit configurer la base de données de l’application.</p>'; return; }
+  if (!data?.length) { holder.innerHTML = '<p class="notice">Aucun contenu publié pour le moment. Revenez bientôt.</p>'; return; }
+  holder.innerHTML = data.map(item => `<article class="client-content-card">${safeHttpUrl(item.image_url) ? `<img src="${escapeHtml(safeHttpUrl(item.image_url))}" alt="">` : ''}<h3>${escapeHtml(item.title)}</h3><p>${escapeHtml(item.description || '')}</p>${item.price ? `<p><strong>${escapeHtml(item.price)}</strong></p>` : ''}${safeHttpUrl(item.resource_url) ? `<a href="${escapeHtml(safeHttpUrl(item.resource_url))}" target="_blank" rel="noopener noreferrer">Consulter / accéder →</a>` : ''}</article>`).join('');
+}
+function safeHttpUrl(value) { try { const u = new URL(String(value || ''), location.href); return ['http:','https:'].includes(u.protocol) ? u.href : ''; } catch (_) { return ''; } }
+function escapeHtml(value) { return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
 // Récupération et restauration de session
 (async () => {
