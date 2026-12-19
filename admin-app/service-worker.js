@@ -1,11 +1,13 @@
 /* BAKTUS ÉLECT — service worker */
-const CACHE_NAME = "baktus-admin-v1";
+const CACHE_NAME = "baktus-admin-v2";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./style.css",
   "./app.js",
   "./manifest.webmanifest",
+  "./icons/admin-192.png",
+  "./icons/admin-512.png",
   "../supabase-config.js",
   "../assets/supabase-client.js",
   "../assets/logo-officiel.png"
