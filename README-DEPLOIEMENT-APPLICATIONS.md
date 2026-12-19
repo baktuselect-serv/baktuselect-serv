@@ -1,46 +1,55 @@
-# BAKTUS ÉLECT — paquet V22 + deux applications séparées
+# BAKTUS ÉLECT — site V22 et applications séparées
 
-## Architecture conservée
+## Éléments conservés
+- Le site V22 reste à la racine du dépôt et conserve son administration historique `/admin`.
+- L’application CLIENT est dans `/app/`.
+- L’application ADMIN indépendante est dans `/admin-app/`.
+- Les tables `admin_users` et les accès du site V22 ne sont pas modifiés par la migration BAKTUS des applications.
 
-- **Site internet V22** : reste à la racine du dépôt. Son espace Admin historique reste sur `/admin` et continue d'utiliser ses tables et son contrôle `admin_users`.
-- **Application Client** : `/application-client/`. Inscription et connexion des clients, puis accès aux quatre branches : BAKTUS ACADEMY, BAKTUS TECH STORE, BAKTUS ÉLECT SERVICES et BAKTUS DIGITAL.
-- **Application Admin** : `/application-admin/`. Connexion séparée et vérification dédiée par la table `app_admins`. Elle gère les contenus publiés dans l'application Client.
+## Adresses après publication GitHub Pages
+- Site : `https://baktuselect-serv.github.io/baktuselect-serv/`
+- CLIENT : `https://baktuselect-serv.github.io/baktuselect-serv/app/`
+- ADMIN : `https://baktuselect-serv.github.io/baktuselect-serv/admin-app/`
 
-Les deux nouvelles applications utilisent le même projet Supabase pour les données, mais les autorisations de l'Admin application reposent sur `app_admins`, qui est indépendante de `admin_users`. Créez un compte Auth distinct pour l'Admin application ; ne réutilisez pas le compte de l'Admin du site V22. Un compte client ordinaire ne reçoit aucun droit d'administration.
+## Déploiement
+1. Décompresser le ZIP.
+2. Envoyer le contenu du dossier `baktuselect-serv-main` dans le dépôt GitHub `baktuselect-serv`, à la racine, en conservant les dossiers `app`, `admin-app` et `assets`.
+3. Ne pas déplacer `index.html` du site ni supprimer les fichiers existants du site.
+4. Attendre la publication GitHub Pages puis ouvrir séparément les deux applications.
 
-## Déploiement GitHub
-
-1. Décompresser cette archive.
-2. Remplacer le contenu du dépôt `baktuselect-serv` par le contenu de cette archive, sans déplacer les fichiers : `index.html` du site reste à la racine.
-3. Conserver le dépôt sur la branche `main` et laisser GitHub Pages publier depuis la même source que le site V22.
-4. Le site reste accessible à l'adresse habituelle. Les applications sont accessibles à :
-   - `https://baktuselect-serv.github.io/baktuselect-serv/application-client/`
-   - `https://baktuselect-serv.github.io/baktuselect-serv/application-admin/`
-
-## Configuration Supabase — étape obligatoire pour les applications
-
-1. Ouvrir le projet Supabase déjà référencé dans `supabase-config.js`.
-2. Ouvrir **SQL Editor** et exécuter le fichier `APP-SUPABASE-SETUP.sql`.
-3. Dans **Authentication > Users**, créer un nouvel utilisateur réservé à l'Admin de l'application (adresse et mot de passe dédiés). Ne pas utiliser le compte de l'Admin du site V22.
-4. Copier l'UUID de ce nouvel utilisateur. Dans SQL Editor, exécuter la commande ci-dessous en remplaçant les deux valeurs :
+## Migration Supabase à exécuter
+1. Ouvrir le projet Supabase déjà configuré dans `supabase-config.js`.
+2. Dans SQL Editor, exécuter d'abord `APP-ADMIN-SUPABASE-SETUP.sql` si les tables `app_admin_users` et `app_content` ne sont pas déjà présentes. Si elles existent déjà, ne pas recréer les tables.
+3. Exécuter ensuite `BAKTUS-APPLICATIONS-MIGRATION-2026.sql`.
+4. Dans Authentication > Users, repérer le compte réservé à l'administration de l'application (pas celui du site V22), copier son UUID.
+5. Dans SQL Editor, promouvoir ce compte en directeur général de l'application en remplaçant l'UUID :
 
 ```sql
-insert into public.app_admins(user_id,email)
-values ('UUID_DU_NOUVEL_ADMIN','adresse-admin-app@exemple.com');
+update public.app_admin_users
+set is_general_admin = true, role = 'directeur_general', is_active = true
+where user_id = 'UUID_DU_DIRECTEUR_GENERAL_APP';
 ```
 
-5. L'Admin application se connecte ensuite sur `/application-admin/`. Un utilisateur Auth non inscrit dans `app_admins` sera refusé.
-6. Les clients créent leur compte depuis `/application-client/`. Si la confirmation d'e-mail est activée dans Supabase, ils doivent confirmer leur adresse avant la première connexion.
+6. Pour ajouter un administrateur secondaire, créer son compte dans Authentication > Users, puis exécuter :
 
-## Contenu et limites de cette version
+```sql
+insert into public.app_admin_users(user_id,email,role,is_general_admin,is_active)
+values ('UUID_ADMIN','adresse-admin@exemple.com','admin',false,true);
+```
 
-- Le site V22, son logo officiel, ses fichiers, son espace Admin `/admin` et ses scripts SQL historiques sont conservés dans l'archive.
-- L'Admin application peut créer, modifier, publier/dépublier et supprimer les fiches de contenu des quatre branches. Les contenus publiés sont affichés dans l'application Client.
-- Les images des fiches utilisent une URL d'image publique ; l'hébergement/téléversement d'images dans Supabase Storage n'est pas configuré dans cette version.
-- Les six services officiels BAKTUS sont rappelés dans la rubrique Services ; les fiches détaillées peuvent être publiées depuis l'Admin application.
-- Les paiements électroniques, les commandes avec suivi, les inscriptions aux formations, la messagerie et les notifications ne sont pas activés dans cette version. Aucun paiement n'est présenté comme opérationnel.
-- Les nouvelles applications sont des PWA avec manifestes et service workers distincts. L'installation dépend de la publication HTTPS et des capacités du navigateur.
+## Fonctions incluses dans cette mise à jour
+- Icône Android CLIENT bleu marine/doré/crème et icône ADMIN vert profond/doré/crème. Le logo officiel original est placé dans un cercle sans être redessiné.
+- Logo circulaire dans les écrans intérieurs des deux applications.
+- CLIENT : ajout, remplacement et suppression de la photo de profil (bucket Supabase Storage `avatars`, migration SQL requise).
+- CLIENT : consultation des contenus publiés dans les quatre branches. Les contenus proviennent de `app_content` et ne sont pas des données fictives.
+- ADMIN : création, modification et archivage des contenus dans les quatre branches.
+- ADMIN : contrôle réservé au directeur général pour suspendre ou réactiver les autres comptes administrateurs, individuellement ou tous ensemble. La suspension bloque l'accès aux données via les règles RLS et l'interface vérifie régulièrement l'autorisation.
 
-## Important
+## Limites à connaître
+- La suspension bloque l'accès aux données de l'application et ferme l'interface lors du prochain contrôle. Elle ne supprime pas elle-même le jeton Auth Supabase du téléphone de l'administrateur ciblé.
+- Les fonctions de paiement, commandes, suivi, messagerie, notifications push et gestion complète des comptes clients ne sont pas activées dans cette mise à jour.
+- Les permissions détaillées par module ne sont pas encore configurables depuis l'interface. Le rôle `directeur_general` est protégé ; les administrateurs secondaires disposent des droits de gestion de contenu selon les règles SQL présentes.
+- Aucune statistique de démonstration n'est ajoutée. Le compteur Admin correspond aux contenus chargés pour la branche sélectionnée.
 
-Le fichier `supabase-config.js` conserve la clé publique anon déjà présente dans V22. N'ajoutez jamais de clé `service_role` dans les fichiers web. Le SQL `APP-SUPABASE-SETUP.sql` crée des tables dédiées aux applications et ne remplace pas le schéma du site V22.
+## Sécurité
+Ne jamais placer une clé `service_role` dans le code du navigateur. `supabase-config.js` doit conserver uniquement la clé publique anon/publishable. La migration est additive et ne modifie pas l'administration historique du site V22.
