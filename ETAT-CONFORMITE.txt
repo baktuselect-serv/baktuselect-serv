@@ -1,35 +1,34 @@
-ETAT DE CONFORMITE — 14/12/2026
+ETAT DE CONFORMITE — VERSION DE CORRECTION DU 21/12/2026
 
-Livré dans le paquet :
-[OK] Administration indépendante à la racine du dépôt.
-[OK] Application client indépendante dans /app/.
-[OK] Interface client présentant exactement six services officiels.
-[OK] Présentation de l'entreprise et galerie des réalisations publiées.
-[OK] Authentification client Supabase : inscription, connexion, déconnexion et récupération du mot de passe.
-[OK] Formulaires authentifiés de devis et d'inspection.
-[OK] Pièces jointes prévues dans un bucket privé, après migration SQL.
-[OK] Historique des demandes client, après migration SQL.
-[OK] Langues FR/EN avec dictionnaire de secours et chargement des clés disponibles depuis Supabase.
-[OK] Tableau de bord administration existant préservé et étendu aux tables Academy, Store, commandes, paiements, notifications et profils après migration.
-[OK] Images et logo existants conservés.
-[OK] PWA client distincte.
-[OK] Scripts JavaScript vérifiés syntaxiquement; chemins locaux de la page client vérifiés; archive ZIP testée.
+ÉLÉMENTS CONTRÔLÉS DANS L'ARCHIVE
+[OK] Site V22 conservé à la racine du dépôt.
+[OK] Application CLIENT séparée dans /app/.
+[OK] Application ADMIN séparée dans /admin-app/.
+[OK] Les fichiers historiques de l'administration du site ne sont pas ciblés par la migration des applications.
+[OK] Icônes PWA CLIENT et ADMIN générées à partir du logo officiel fourni, sans redessiner le logo.
+[OK] Clés de stockage de session locale distinctes pour CLIENT et ADMIN.
+[OK] L'application CLIENT demande uniquement les contenus avec statut publié et actif.
+[OK] L'application ADMIN soumet les contenus via une fonction RPC sécurisée.
+[OK] Les contenus restent invisibles aux clients jusqu'à l'approbation du Directeur général.
+[OK] L'interface du Directeur général comprend une file de validation et un journal d'audit.
+[OK] Le compte josuebakoko2018@gmail.com est désigné Directeur général dans la migration.
+[OK] Le compte contact.baktuselect.sarlu@gmail.com est désigné administrateur secondaire.
+[OK] La gestion des comptes ADMIN passe par des fonctions contrôlées côté Supabase.
+[OK] Les anciens scripts SQL incompatibles sont marqués obsolètes.
+[OK] Syntaxe JavaScript vérifiée avec Node.js.
+[OK] Archive ZIP testée après création.
 
-À effectuer sur le projet Supabase réel :
-[À FAIRE] Sauvegarder puis comparer le schéma déployé.
-[À FAIRE] Examiner et appliquer SUPABASE-MIGRATION-ADDITIVE.sql.
-[À FAIRE] Vérifier les politiques RLS/Storage et le compte admin.
-[À FAIRE] Configurer les URL de redirection Auth.
-[À FAIRE] Tester tous les parcours avec des comptes de test.
+À FAIRE SUR LES SERVICES RÉELS
+[À FAIRE] Sauvegarder le projet Supabase avant d'exécuter la migration.
+[À FAIRE] Vérifier que les deux comptes indiqués existent dans Authentication > Users.
+[À FAIRE] Exécuter BAKTUS-APPLICATIONS-MIGRATION-2026.sql et vérifier le résultat.
+[À FAIRE] Publier l'archive sur GitHub Pages et tester les trois URL.
+[À FAIRE] Tester les connexions avec les deux comptes et les parcours d'approbation en conditions réelles.
 
-Modules qui restent à développer avant de considérer le cahier des charges intégralement terminé :
-[NON] Panier, checkout et gestion complète du cycle de commande.
-[NON] Intégration d'un prestataire de paiement, webhooks/Edge Functions et remboursements.
-[NON] Livraison sécurisée des produits numériques après paiement.
-[NON] Lecture des cours vidéo, progression et certificats Academy.
-[NON] Candidature formateur complète côté client et workflow de validation complet.
-[NON] Messagerie bidirectionnelle et notifications automatiques/push.
-[NON] Édition du profil client et export avancé des rapports.
-[NON] Synchronisation hors ligne des formulaires.
+LIMITES RESTANTES
+[NON] La suspension RLS bloque l'accès aux données, mais la migration ne révoque pas globalement les jetons Auth déjà émis. Une Edge Function sécurisée est nécessaire.
+[NON] Les paiements, commandes, remboursements et webhooks ne sont pas activés.
+[NON] Les notifications push et la messagerie bidirectionnelle ne sont pas activées.
+[NON] La gestion complète des clients et des profils côté ADMIN reste à développer.
 
-Aucune donnée Supabase distante n'a été consultée ou modifiée pendant la création de cette archive. La migration SQL est fournie mais n'a pas été exécutée.
+Aucune connexion à la base Supabase distante n'a été effectuée pendant la préparation de cette archive. La migration SQL est fournie mais n'a pas été exécutée. La publication GitHub Pages n'a pas été effectuée depuis cette archive.

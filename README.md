@@ -32,3 +32,14 @@ La connexion administrateur utilise désormais un client REST/Auth local (`asset
 
 ### V21 — chargement du module local
 Les scripts de configuration et d’authentification utilisent maintenant le chemin de base du dépôt GitHub Pages, même lorsque la page est ouverte depuis une route interne comme /admin. Cela corrige le cas où le navigateur cherchait le module dans un sous-dossier et affichait « Le module Supabase n’a pas été chargé ».
+
+
+## Architecture actuelle — décembre 2026
+- Site V22 et son administration historique : conservés à la racine.
+- Application CLIENT indépendante : `app/`.
+- Application ADMIN indépendante : `admin-app/`.
+
+## Circuit d'approbation des publications
+Tout administrateur peut préparer un contenu, mais toute soumission passe en attente. Seul `josuebakoko2018@gmail.com` (Directeur général) peut approuver et publier. Le compte `contact.baktuselect.sarlu@gmail.com` est un administrateur secondaire sans pouvoir d'approbation.
+
+La migration actuelle à utiliser est `BAKTUS-APPLICATIONS-MIGRATION-2026.sql`. Les anciens fichiers `APP-ADMIN-SUPABASE-SETUP.sql` et `APP-SUPABASE-SETUP.sql` sont obsolètes et ne doivent plus être exécutés. Voir `README-DEPLOIEMENT-APPLICATIONS.md`.

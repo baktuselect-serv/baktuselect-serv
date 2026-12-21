@@ -1,30 +1,23 @@
-# BAKTUS ÉLECT SARLU — V22 + applications séparées
+BAKTUS ÉLECT SARLU — VERSION AVEC SITE V22 ET DEUX APPLICATIONS
 
-## Base conservée
-Cette archive est construite à partir de `BAKTUS_ELECT_SITE_CORRIGE_FINAL_V22.zip`. Le site public V22, son contenu, sa mise en page, ses 13 réalisations, ses 36 photos, son logo officiel, sa configuration Supabase et son schéma initial sont conservés.
+Le site public V22 et son administration historique restent à la racine et dans /admin/.
+Deux applications indépendantes sont ajoutées :
+- CLIENT : /app/
+- ADMIN : /admin-app/
 
-## Accès
-- Site public : `/baktuselect-serv/`
-- Ancien accès Admin conservé : `/baktuselect-serv/admin/` (le bouton Admin du site ouvre cette adresse).
-- Application Client : `/baktuselect-serv/app/`
+DÉPLOIEMENT
+Téléversez le contenu du dossier baktuselect-serv-main à la racine du dépôt GitHub baktuselect-serv. Conservez les fichiers V22 existants, les dossiers app/, admin-app/, assets/ et supabase-config.js. Ne créez pas un dossier imbriqué supplémentaire.
 
-L'application Admin est maintenant séparée dans `admin/index.html`, mais utilise le même ancien chemin `/admin/`. L'ancien tableau de bord intégré au HTML du site n'est plus ouvert par le bouton Admin.
+SUPABASE
+Avant toute modification, sauvegardez la base.
+Vérifiez que les comptes Auth josuebakoko2018@gmail.com et contact.baktuselect.sarlu@gmail.com existent.
+Exécutez uniquement BAKTUS-APPLICATIONS-MIGRATION-2026.sql pour les deux applications.
+Les anciens scripts APP-ADMIN-SUPABASE-SETUP.sql et APP-SUPABASE-SETUP.sql sont obsolètes et ne doivent pas être exécutés.
 
-## Déploiement GitHub Pages
-1. Faites une sauvegarde du dépôt GitHub actuel.
-2. Décompressez cette archive.
-3. Téléversez **tout le contenu** de l'archive à la racine du dépôt `baktuselect-serv`, branche `main` (ne téléversez pas le ZIP lui-même et ne créez pas un sous-dossier supplémentaire).
-4. Conservez les fichiers `supabase-config.js` et `assets/` à la racine.
+RÔLES
+Josué Bakoko est le seul Directeur général de l'application ADMIN.
+contact.baktuselect.sarlu@gmail.com est administrateur secondaire.
+Toutes les publications nécessitent l'approbation du Directeur général.
+Le site V22 et sa table public.admin_users ne sont pas modifiés.
 
-## Supabase
-- La configuration V22 et `supabase-schema.sql` sont conservés sans remplacement.
-- Pour activer les tables supplémentaires de l'application Client/Admin, vérifiez puis exécutez une seule fois `SUPABASE-MIGRATION-ADDITIVE.sql` dans Supabase SQL Editor, après sauvegarde. Cette migration est additive et ne supprime pas les tables existantes.
-- La connexion Admin utilise le client Supabase local V22 (sans dépendre du CDN Supabase). L'administrateur doit déjà exister dans Supabase Auth et être autorisé par la fonction `bootstrap_admin` / `is_admin` prévue par le schéma V22. Aucun compte admin ne peut être créé depuis l'écran de connexion.
-
-## Applications
-- Client : compte client obligatoire avant les opérations. Quatre branches : BAKTUS ACADEMY, BAKTUS TECH STORE, BAKTUS ÉLECT SERVICES et BAKTUS DIGITAL.
-- Admin : accès réservé aux comptes autorisés.
-- Les commandes peuvent être enregistrées comme demandes. Le paiement électronique n'est pas activé dans cette version.
-
-## Vérifications effectuées sur l'archive
-L'intégrité ZIP et la syntaxe JavaScript ont été contrôlées localement. Le déploiement GitHub Pages et les appels réels à Supabase doivent encore être vérifiés après publication.
+Les paiements ne sont pas activés dans cette version. Ne jamais placer une clé service_role dans les fichiers publics.

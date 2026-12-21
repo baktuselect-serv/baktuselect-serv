@@ -1,40 +1,27 @@
-# BAKTUS ÉLECT SARLU — Site V22 + applications séparées
+BAKTUS ÉLECT SARLU — SITE V22 + APPLICATIONS CLIENT ET ADMIN
 
-## Architecture dans un seul dépôt GitHub Pages
-- Site V22 public : `/` (index.html original)
-- Ancien Admin du site V22 : `/admin` (code original conservé dans index.html)
-- Nouvelle application Admin : `/admin-app/`
-- Application Client : `/app/`
+ARCHITECTURE
+- Site internet V22 : https://baktuselect-serv.github.io/baktuselect-serv/
+- Administration historique du site : /admin/ (conservée, indépendante)
+- Application CLIENT : https://baktuselect-serv.github.io/baktuselect-serv/app/
+- Application ADMIN : https://baktuselect-serv.github.io/baktuselect-serv/admin-app/
 
-Les fichiers originaux du site ont été extraits sans modification. Les applications sont ajoutées dans deux nouveaux dossiers. Ne supprimez ni ne déplacez les fichiers racine du site.
+DÉPLOIEMENT
+1. Sauvegardez le dépôt GitHub.
+2. Décompressez l'archive et téléversez le contenu du dossier baktuselect-serv-main à la racine du dépôt.
+3. Conservez tous les fichiers du site V22, ainsi que les dossiers app/, admin-app/ et assets/.
+4. Ne déplacez pas index.html et ne remplacez pas l'administration V22.
+5. Attendez GitHub Pages et testez séparément les trois adresses ci-dessus.
 
-## Accueil des applications
-L’application Client présente maintenant un parcours en quatre étapes avec boutons Précédent / Suivant : accueil et présentation, quatre branches, six domaines d’intervention, puis création de compte ou connexion. Les formulaires restent cachés jusqu’à la dernière étape. L’application Admin présente un accueil en deux étapes : bienvenue, puis rappel du rôle et de la confidentialité, avant d’ouvrir la connexion Admin.
+SUPABASE — APPLICATIONS CLIENT/ADMIN
+1. Vérifiez que josuebakoko2018@gmail.com et contact.baktuselect.sarlu@gmail.com existent dans Authentication > Users.
+2. Exécutez uniquement BAKTUS-APPLICATIONS-MIGRATION-2026.sql dans SQL Editor.
+3. Ne lancez pas APP-ADMIN-SUPABASE-SETUP.sql ou APP-SUPABASE-SETUP.sql : ils sont obsolètes.
+4. La migration donne le rôle Directeur général à Josué Bakoko et le rôle administrateur secondaire à contact.baktuselect.sarlu@gmail.com.
+5. Le site V22 conserve sa propre table public.admin_users, inchangée.
 
-## Configuration Supabase
-Les deux applications utilisent la configuration publique déjà présente à la racine (`supabase-config.js`) et le client léger existant (`assets/supabase-client.js`).
+VALIDATION DES CONTENUS
+Tous les contenus soumis par un administrateur restent invisibles aux clients jusqu'à approbation par le Directeur général. Les règles sont appliquées par Supabase RLS et les fonctions RPC.
 
-1. Ouvrir Supabase > SQL Editor.
-2. Exécuter `APP-ADMIN-SUPABASE-SETUP.sql`.
-3. Créer un compte Admin application dans Authentication > Users.
-4. Copier son UUID et exécuter l'INSERT commenté dans le SQL, en remplaçant UUID et e-mail.
-5. Les comptes clients s'inscrivent depuis `/app/`.
-
-IMPORTANT : l'Admin application utilise `app_admin_users` et `is_app_admin()`, séparés de `admin_users` et de l'ancien Admin du site. Ne réutilisez pas automatiquement le compte Admin du site.
-
-## Limites à connaître
-Cette archive fournit les accueils, les formulaires d'inscription/connexion et le contrôle de rôle Admin. Le tableau de bord affiche les quatre domaines, mais les fonctions complètes de publication, gestion des commandes, catalogue et paiements ne sont pas encore reliées à des tables dédiées. Aucun paiement électronique n'est activé.
-
-## Publication
-Téléverser le contenu de cette archive dans la racine du dépôt `baktuselect-serv/baktuselect-serv`, sur la branche `main`, sans créer un sous-dossier enveloppe. Les adresses seront :
-- https://baktuselect-serv.github.io/baktuselect-serv/
-- https://baktuselect-serv.github.io/baktuselect-serv/admin-app/
-- https://baktuselect-serv.github.io/baktuselect-serv/app/
-
-L'ancien `/admin` du site reste celui du V22. Tester les trois liens après publication.
-
-
-## Corrections apportées dans cette archive
-- Le parcours d’accueil Client est séquencé avec Précédent / Suivant et bloque l’accès aux formulaires jusqu’à la fin de la présentation.
-- L’accueil Admin est séquencé et rappelle explicitement que son compte est distinct de celui du site V22.
-- Les fichiers du site V22 à la racine, notamment index.html et ses ressources, sont conservés sans modification.
+SÉCURITÉ
+Ne jamais publier une clé service_role. La suspension bloque l'accès aux données protégées mais ne révoque pas globalement les jetons Auth déjà émis. Une Edge Function sécurisée est nécessaire pour cette révocation globale.

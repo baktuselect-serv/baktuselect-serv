@@ -27,3 +27,9 @@ Les quatre photos supplémentaires sont intégrées aux emplacements suivants : 
 ### Deux nouvelles photos — Solaire photovoltaïque
 - `04_solaire_photovoltaique_04.jpg` — pose de panneaux photovoltaïques sur toiture.
 - `04_solaire_photovoltaique_05.jpg` — installation de panneaux photovoltaïques sur la toiture d’un bâtiment.
+
+
+## Icônes des applications
+- `app/icons/client-192.png` et `client-512.png` : application CLIENT, fond bleu marine.
+- `admin-app/icons/admin-192.png` et `admin-512.png` : application ADMIN, fond vert profond.
+- Le logo officiel original est conservé dans un cercle crème à bordure dorée. Le dessin n'est pas redessiné ni recoloré.

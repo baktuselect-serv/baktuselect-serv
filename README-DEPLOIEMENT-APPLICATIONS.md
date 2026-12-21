@@ -1,55 +1,66 @@
 # BAKTUS ÉLECT — site V22 et applications séparées
 
-## Éléments conservés
-- Le site V22 reste à la racine du dépôt et conserve son administration historique `/admin`.
-- L’application CLIENT est dans `/app/`.
-- L’application ADMIN indépendante est dans `/admin-app/`.
-- Les tables `admin_users` et les accès du site V22 ne sont pas modifiés par la migration BAKTUS des applications.
+## Architecture conservée
+- Site internet V22 : racine du dépôt, administration historique `/admin`.
+- Application CLIENT : `/app/`.
+- Application ADMIN : `/admin-app/`.
+- La migration ci-dessous ne modifie pas `public.admin_users`, ni les tables et fonctions du site V22.
+- Les applications CLIENT et ADMIN restent distinctes du site et de son administration.
+- Les sessions locales CLIENT et ADMIN utilisent des clés de stockage séparées.
 
-## Adresses après publication GitHub Pages
-- Site : `https://baktuselect-serv.github.io/baktuselect-serv/`
-- CLIENT : `https://baktuselect-serv.github.io/baktuselect-serv/app/`
-- ADMIN : `https://baktuselect-serv.github.io/baktuselect-serv/admin-app/`
+## Adresses
+- Site : https://baktuselect-serv.github.io/baktuselect-serv/
+- CLIENT : https://baktuselect-serv.github.io/baktuselect-serv/app/
+- ADMIN : https://baktuselect-serv.github.io/baktuselect-serv/admin-app/
 
-## Déploiement
+## Déploiement GitHub
 1. Décompresser le ZIP.
-2. Envoyer le contenu du dossier `baktuselect-serv-main` dans le dépôt GitHub `baktuselect-serv`, à la racine, en conservant les dossiers `app`, `admin-app` et `assets`.
-3. Ne pas déplacer `index.html` du site ni supprimer les fichiers existants du site.
-4. Attendre la publication GitHub Pages puis ouvrir séparément les deux applications.
+2. Envoyer le contenu du dossier `baktuselect-serv-main` à la racine du dépôt `baktuselect-serv`.
+3. Conserver les dossiers `app`, `admin-app`, `assets` et les fichiers du site V22.
+4. Ne pas remplacer/supprimer les fichiers historiques du site V22 par une version provenant d'un autre projet.
+5. Attendre GitHub Pages, puis ouvrir séparément les deux applications.
+6. Fermer complètement les anciennes applications installées, les rouvrir avec Internet et laisser le nouveau service worker charger la version actualisée.
 
-## Migration Supabase à exécuter
-1. Ouvrir le projet Supabase déjà configuré dans `supabase-config.js`.
-2. Dans SQL Editor, exécuter d'abord `APP-ADMIN-SUPABASE-SETUP.sql` si les tables `app_admin_users` et `app_content` ne sont pas déjà présentes. Si elles existent déjà, ne pas recréer les tables.
-3. Exécuter ensuite `BAKTUS-APPLICATIONS-MIGRATION-2026.sql`.
-4. Dans Authentication > Users, repérer le compte réservé à l'administration de l'application (pas celui du site V22), copier son UUID.
-5. Dans SQL Editor, promouvoir ce compte en directeur général de l'application en remplaçant l'UUID :
+## Comptes ADMIN — attribution prévue
+- `josuebakoko2018@gmail.com` : Directeur général et seul compte autorisé à approuver/refuser les publications et gérer les accès ADMIN.
+- `contact.baktuselect.sarlu@gmail.com` : administrateur secondaire. Il peut préparer et modifier ses propres contenus non publiés, mais ne peut pas les publier.
+- Les deux comptes doivent déjà exister dans Supabase Authentication > Users avant d'exécuter la migration.
+- La migration vérifie les deux adresses et s'arrête avec un message explicite si l'un des comptes est absent. Elle ne supprime aucun utilisateur Auth.
 
-```sql
-update public.app_admin_users
-set is_general_admin = true, role = 'directeur_general', is_active = true
-where user_id = 'UUID_DU_DIRECTEUR_GENERAL_APP';
-```
+## Migration Supabase obligatoire
+1. Ouvrir le projet Supabase configuré dans `supabase-config.js`.
+2. Ouvrir SQL Editor > New query.
+3. Copier le contenu complet de `BAKTUS-APPLICATIONS-MIGRATION-2026.sql`, puis cliquer sur Run.
+4. Vérifier que l'exécution se termine sans erreur.
+5. Ne pas exécuter les anciens scripts de configuration qui rétablissent une politique permettant aux administrateurs de publier directement.
 
-6. Pour ajouter un administrateur secondaire, créer son compte dans Authentication > Users, puis exécuter :
+La migration :
+- attribue le rôle Directeur général à `josuebakoko2018@gmail.com` ;
+- remet `contact.baktuselect.sarlu@gmail.com` en administrateur secondaire ;
+- crée les statuts brouillon, en attente, publié, refusé et archivé ;
+- retire les écritures directes sur les contenus et les remplace par des fonctions contrôlées côté base de données ;
+- permet aux clients de lire uniquement les contenus publiés et actifs ;
+- ajoute un journal d'audit des validations et opérations d'administration ;
+- permet au Directeur général d'ajouter un compte Auth existant, de suspendre/réactiver ou de retirer ses droits ADMIN ;
+- conserve les photos de profil CLIENT dans le bucket `avatars`.
 
-```sql
-insert into public.app_admin_users(user_id,email,role,is_general_admin,is_active)
-values ('UUID_ADMIN','adresse-admin@exemple.com','admin',false,true);
-```
+## Circuit de publication
+1. Un administrateur prépare un contenu et clique sur « Soumettre pour validation ».
+2. Le contenu passe en attente et reste invisible aux clients.
+3. Le Directeur général voit la file « Publications en attente ».
+4. Lui seul peut approuver et publier, ou refuser le contenu.
+5. Toute décision est contrôlée par Supabase, pas seulement par l'interface.
 
-## Fonctions incluses dans cette mise à jour
-- Icône Android CLIENT bleu marine/doré/crème et icône ADMIN vert profond/doré/crème. Le logo officiel original est placé dans un cercle sans être redessiné.
-- Logo circulaire dans les écrans intérieurs des deux applications.
-- CLIENT : ajout, remplacement et suppression de la photo de profil (bucket Supabase Storage `avatars`, migration SQL requise).
-- CLIENT : consultation des contenus publiés dans les quatre branches. Les contenus proviennent de `app_content` et ne sont pas des données fictives.
-- ADMIN : création, modification et archivage des contenus dans les quatre branches.
-- ADMIN : contrôle réservé au directeur général pour suspendre ou réactiver les autres comptes administrateurs, individuellement ou tous ensemble. La suspension bloque l'accès aux données via les règles RLS et l'interface vérifie régulièrement l'autorisation.
+## Gestion des comptes ADMIN
+Pour ajouter un administrateur : créer d'abord son compte dans Supabase Authentication > Users, puis le Directeur général saisit son adresse dans « Ajouter un compte administrateur ».
+La suspension ou le retrait bloque les droits de l'application. Le compte Supabase Auth n'est pas supprimé.
 
-## Limites à connaître
-- La suspension bloque l'accès aux données de l'application et ferme l'interface lors du prochain contrôle. Elle ne supprime pas elle-même le jeton Auth Supabase du téléphone de l'administrateur ciblé.
-- Les fonctions de paiement, commandes, suivi, messagerie, notifications push et gestion complète des comptes clients ne sont pas activées dans cette mise à jour.
-- Les permissions détaillées par module ne sont pas encore configurables depuis l'interface. Le rôle `directeur_general` est protégé ; les administrateurs secondaires disposent des droits de gestion de contenu selon les règles SQL présentes.
-- Aucune statistique de démonstration n'est ajoutée. Le compteur Admin correspond aux contenus chargés pour la branche sélectionnée.
+## Limite de révocation de session
+La suspension RLS empêche l'administrateur suspendu d'accéder aux données protégées dès sa prochaine requête et l'interface ferme sa session lors du contrôle périodique. Cette migration ne révoque pas matériellement tous les jetons Auth déjà émis sur ses appareils. Une révocation globale immédiate des sessions nécessite une fonction serveur/Edge Function sécurisée avec la clé `service_role`, qui ne doit jamais être placée dans le navigateur.
 
-## Sécurité
-Ne jamais placer une clé `service_role` dans le code du navigateur. `supabase-config.js` doit conserver uniquement la clé publique anon/publishable. La migration est additive et ne modifie pas l'administration historique du site V22.
+## Fonctions et limites
+- CLIENT : création/connexion, maintien de session, paramètres, photo de profil, accès aux quatre branches.
+- ADMIN : gestion de contenus, soumission pour validation, file d'approbation pour le Directeur général, gestion des comptes ADMIN.
+- Les paiements, commandes, notifications push et messagerie ne sont pas activés dans cette version.
+- Les statistiques de démonstration ne sont pas ajoutées.
+- Ne jamais placer la clé `service_role` dans un fichier JavaScript public. `supabase-config.js` doit contenir uniquement la clé anon/publishable.

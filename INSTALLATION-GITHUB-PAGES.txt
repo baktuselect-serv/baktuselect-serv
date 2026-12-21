@@ -1,22 +1,20 @@
 INSTALLATION — BAKTUS ÉLECT SARLU
 
 1. Décompresser l'archive.
-2. Ouvrir le dossier baktuselect-serv-main (racine du dépôt) et copier son contenu dans le dépôt GitHub, sans créer un dossier imbriqué supplémentaire.
-3. Publier avec GitHub Pages depuis la branche et le dossier configurés pour le dépôt.
-4. Administration : https://baktuselect-serv.github.io/baktuselect-serv/
-5. Client : https://baktuselect-serv.github.io/baktuselect-serv/app/
+2. Ouvrir le dossier baktuselect-serv-main et téléverser son contenu à la racine du dépôt GitHub baktuselect-serv, branche main.
+3. Ne pas créer un dossier imbriqué supplémentaire.
+4. Conserver les fichiers du site V22 et les dossiers app/, admin-app/, assets/.
+5. Attendre le déploiement GitHub Pages.
+
+ADRESSES
+- Site V22 : https://baktuselect-serv.github.io/baktuselect-serv/
+- Application CLIENT : https://baktuselect-serv.github.io/baktuselect-serv/app/
+- Application ADMIN : https://baktuselect-serv.github.io/baktuselect-serv/admin-app/
 
 SUPABASE
-- Faire une sauvegarde avant toute modification.
-- Comparer le schéma en production au fichier supabase-schema.sql.
-- Examiner SUPABASE-MIGRATION-ADDITIVE.sql puis l'exécuter seulement après validation.
-- Vérifier Auth > URL Configuration : Site URL et Redirect URLs doivent inclure l'URL GitHub Pages du dépôt et /app/.
-- Créer/autoriser le compte administrateur dans public.admin_users. Ne jamais créer un administrateur depuis le formulaire public.
-- Vérifier les politiques RLS et Storage.
-- La clé Service Role ne doit jamais être publiée.
-
-TESTS
-- Tester avec un compte client dédié.
-- Tester le compte administrateur séparément.
-- Tester les demandes et pièces jointes sur Supabase.
-- Les paiements restent désactivés tant qu'un prestataire et une vérification serveur ne sont pas intégrés.
+- Sauvegarder la base avant toute modification.
+- Vérifier les comptes Auth josuebakoko2018@gmail.com et contact.baktuselect.sarlu@gmail.com.
+- Exécuter uniquement BAKTUS-APPLICATIONS-MIGRATION-2026.sql pour les applications.
+- Ne pas exécuter les anciens scripts APP-ADMIN-SUPABASE-SETUP.sql et APP-SUPABASE-SETUP.sql.
+- L'administration historique du site V22 et public.admin_users restent séparés.
+- Ne jamais publier une clé service_role.

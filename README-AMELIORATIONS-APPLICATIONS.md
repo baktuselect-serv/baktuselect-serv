@@ -1,11 +1,25 @@
-# Mise à jour des applications BAKTUS ÉLECT
+# Corrections des applications BAKTUS ÉLECT
 
-Cette archive conserve le site V22 et ses fichiers. Les changements portent sur les deux applications indépendantes : `/app/` et `/admin-app/`.
+Cette version conserve les fichiers du site V22 à la racine. Les modifications fonctionnelles concernent les applications indépendantes `/app/` et `/admin-app/`.
 
-### Icônes
-- CLIENT : fond bleu marine, cercle crème et contour doré.
-- ADMIN : fond vert profond, cercle crème et contour doré.
-- Le visuel du logo fourni dans le dépôt est utilisé sans retouche du dessin.
+## Contrôle des publications
+- Tout administrateur peut préparer un contenu.
+- Toute soumission passe à l'état « En attente du Directeur général ».
+- Le contenu reste invisible aux clients jusqu'à approbation.
+- Seul `josuebakoko2018@gmail.com` est Directeur général.
+- `contact.baktuselect.sarlu@gmail.com` est un administrateur secondaire, sans pouvoir d'approbation.
 
-### À faire après le dépôt GitHub
-Exécuter `BAKTUS-APPLICATIONS-MIGRATION-2026.sql` dans Supabase et promouvoir le compte directeur général de l'application comme indiqué dans `README-DEPLOIEMENT-APPLICATIONS.md`. Sans cette migration, les photos de profil et le contrôle d'accès Admin amélioré ne seront pas activés.
+## Gestion des administrateurs
+- Ajout d'un compte Auth déjà créé dans Supabase.
+- Suspension, réactivation et retrait des droits ADMIN par le Directeur général.
+- Journal d'audit des actions importantes.
+- Les règles sont appliquées dans Supabase (RLS et fonctions SECURITY DEFINER), et pas uniquement dans le navigateur.
+
+## Client
+- Conservation des fonctions existantes : compte client, session, paramètres et photo de profil.
+- Les contenus affichés dans les quatre branches sont limités aux contenus publiés et actifs.
+
+## Site V22
+Aucun fichier historique du site à la racine n'a été modifié intentionnellement. La migration ne touche pas `public.admin_users` ni les politiques de l'administration du site.
+
+Consulter `README-DEPLOIEMENT-APPLICATIONS.md` avant publication et exécution SQL.

@@ -1,23 +1,10 @@
-BAKTUS ÉLECT SARLU — SÉPARATION DE L’ESPACE ADMINISTRATION
+INSTALLATION — VERSION ACTUELLE BAKTUS ÉLECT
 
-CONTENU DU ZIP
-- admin/index.html
-- admin/admin.js
-- admin/admin.css
-- INSTALLATION.txt
+Ce fichier remplace les anciennes instructions relatives à un dossier /admin autonome.
+Les trois espaces à tester après publication sont :
+- Site V22 : https://baktuselect-serv.github.io/baktuselect-serv/
+- Application CLIENT : https://baktuselect-serv.github.io/baktuselect-serv/app/
+- Application ADMIN : https://baktuselect-serv.github.io/baktuselect-serv/admin-app/
 
-INSTALLATION
-1. Décompressez ce ZIP.
-2. Ouvrez le dossier obtenu : vous devez voir le dossier "admin" et le fichier "INSTALLATION.txt".
-3. Dans votre dépôt GitHub baktuselect-serv, branche main, ajoutez le dossier "admin" à la racine du dépôt.
-4. Ne supprimez et ne remplacez aucun fichier existant.
-5. Après publication GitHub Pages, ouvrez :
-   https://baktuselect-serv.github.io/baktuselect-serv/admin/
-
-IMPORTANT
-- Le fichier ../supabase-config.js doit déjà exister à la racine du dépôt.
-- L’administration n’a pas de formulaire d’inscription public.
-- Le compte doit être autorisé dans Supabase (table public.admin_users).
-- Le compte principal peut être ajouté par la fonction bootstrap_admin si la fonction SQL déjà installée le permet.
-- Cette livraison ajoute un espace admin séparé. Elle ne retire pas encore le bouton « Espace direction » de l’application client.
-- Les données visibles dépendent des tables existantes et des politiques RLS Supabase.
+Suivez exclusivement README-DEPLOIEMENT-APPLICATIONS.md pour le déploiement et la migration Supabase.
+Ne déplacez pas et ne supprimez pas l'administration historique du site V22.

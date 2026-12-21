@@ -1,19 +1,16 @@
-BAKTUS ÉLECT SARLU — ARCHIVE AVEC ESPACES SÉPARÉS
+BAKTUS ÉLECT SARLU — RESTAURATION DU SITE ET DES APPLICATIONS
 
-Cette archive est prévue pour remplacer le contenu du dépôt GitHub baktuselect-serv (branche main), en conservant le dossier de projet baktuselect-serv-main comme racine du dépôt si GitHub affiche ce dossier dans le ZIP.
+ARCHITECTURE
+- Site V22 : racine du dépôt.
+- Administration historique du site V22 : /admin/ (à conserver).
+- Application CLIENT : /app/.
+- Application ADMIN : /admin-app/.
 
-ADRESSES APRÈS PUBLICATION :
-- Site public : https://baktuselect-serv.github.io/baktuselect-serv/
-- Application client : https://baktuselect-serv.github.io/baktuselect-serv/app/
-- Gestion privée : https://baktuselect-serv.github.io/baktuselect-serv/admin/
+ADRESSES APRÈS PUBLICATION
+- https://baktuselect-serv.github.io/baktuselect-serv/
+- https://baktuselect-serv.github.io/baktuselect-serv/app/
+- https://baktuselect-serv.github.io/baktuselect-serv/admin-app/
 
-Le site public est la page index.html à la racine. L'application client reste dans app/. La page d'administration est dans admin/ et utilise les fichiers partagés admin.css, admin.js et supabase-config.js à la racine.
-
-IMPORTANT :
-- Conserver supabase-config.js et son URL/clé publique anon existantes. Ne jamais ajouter une clé service_role dans les fichiers publics.
-- L'administration utilise Supabase Auth et le contrôle is_admin(). Aucun formulaire d'inscription administrateur n'est ajouté.
-- L'application client conserve la création de compte et la connexion client.
-- Le paiement n'est pas activé dans cette archive.
-- Après remplacement, ouvrir les trois adresses ci-dessus et faire un rechargement forcé si l'ancien cache reste affiché.
-
-VÉRIFICATIONS LOCALES EFFECTUÉES : structure ZIP, présence des trois pages, liens de styles/scripts, présence des images appelées par le site public, syntaxe JavaScript des fichiers JS avec Node.js et intégrité de l'archive. Ces vérifications ne remplacent pas un test en ligne sur GitHub Pages ni une connexion réelle à votre projet Supabase.
+Conservez supabase-config.js, assets/, le contenu du site V22, app/ et admin-app/.
+Pour la configuration des applications, exécutez uniquement BAKTUS-APPLICATIONS-MIGRATION-2026.sql.
+Ne jamais exposer la clé service_role.
