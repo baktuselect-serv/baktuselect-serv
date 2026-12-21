@@ -1,0 +1,10 @@
+CORRECTIONS BAKTUS CLIENT / ADMIN
+
+- Chemins des logos CLIENT et ADMIN rendus explicites pour GitHub Pages (/baktuselect-serv/).
+- Vérification du rôle app_admin_users via la fonction Supabase is_app_admin avant d’ouvrir un compte dans CLIENT.
+- Un compte ADMIN est renvoyé vers l’accueil CLIENT et doit utiliser /admin-app/.
+- La photo de profil retombe sur les initiales si l’ancienne image est introuvable.
+- Version des caches PWA incrémentée pour forcer le rechargement des ressources.
+
+AUCUNE nouvelle migration SQL n’est requise pour ces changements.
+Conserver le fichier supabase-config.js et tous les dossiers du dépôt.
