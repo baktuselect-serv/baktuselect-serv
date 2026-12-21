@@ -1,5 +1,5 @@
 /* BAKTUS ÉLECT — service worker */
-const CACHE_NAME = "baktus-client-v2";
+const CACHE_NAME = "baktus-client-v3";
 const APP_SHELL = [
   "./",
   "./index.html",

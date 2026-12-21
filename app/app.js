@@ -1,7 +1,7 @@
 
 const $ = s => document.querySelector(s);
 const cfg = window.SUPABASE_CONFIG || {};
-const client = window.supabase?.createClient(cfg.url, cfg.anonKey);
+const client = window.supabase?.createClient(cfg.url, cfg.anonKey, { auth: { storageKey: 'baktus-client-session-v1' } });
 
 const APP_URL = 'https://baktuselect-serv.github.io/baktuselect-serv/app/';
 
@@ -337,7 +337,7 @@ async function viewBranch(branch) {
   const holder = $('#clientContentList');
   holder.innerHTML = '<p class="notice">Chargement des contenus…</p>';
   if (!client) { holder.textContent = 'Service temporairement indisponible.'; return; }
-  const { data, error } = await client.from('app_content').select('id,title,description,price,image_url,resource_url,content_type').eq('branch', branch).eq('active', true).order('created_at', { ascending: false });
+  const { data, error } = await client.from('app_content').select('id,title,description,price,image_url,resource_url,content_type').eq('branch', branch).eq('status', 'published').eq('active', true).order('created_at', { ascending: false });
   if (error) { holder.innerHTML = '<p class="notice">Les contenus ne sont pas encore disponibles. L’administrateur doit configurer la base de données de l’application.</p>'; return; }
   if (!data?.length) { holder.innerHTML = '<p class="notice">Aucun contenu publié pour le moment. Revenez bientôt.</p>'; return; }
   holder.innerHTML = data.map(item => `<article class="client-content-card">${safeHttpUrl(item.image_url) ? `<img src="${escapeHtml(safeHttpUrl(item.image_url))}" alt="">` : ''}<h3>${escapeHtml(item.title)}</h3><p>${escapeHtml(item.description || '')}</p>${item.price ? `<p><strong>${escapeHtml(item.price)}</strong></p>` : ''}${safeHttpUrl(item.resource_url) ? `<a href="${escapeHtml(safeHttpUrl(item.resource_url))}" target="_blank" rel="noopener noreferrer">Consulter / accéder →</a>` : ''}</article>`).join('');
