@@ -1,25 +1,17 @@
-CONFIGURATION DE L’APPLICATION ADMIN BAKTUS
+CONFIGURATION SUPABASE — APPLICATION ADMIN BAKTUS
 
-1. Le dossier admin-app est autonome. Son adresse GitHub Pages :
-   https://baktuselect-serv.github.io/baktuselect-serv/admin-app/
+1. Adresse : https://baktuselect-serv.github.io/baktuselect-serv/admin-app/
+2. Vérifiez dans Supabase > Authentication > Users que les deux comptes existent :
+   - josuebakoko2018@gmail.com (Directeur général)
+   - contact.baktuselect.sarlu@gmail.com (administrateur secondaire)
+3. Ouvrez Supabase > SQL Editor.
+4. Exécutez une seule fois le fichier BAKTUS-APPLICATIONS-MIGRATION-2026.sql à la racine.
+5. La migration vérifie les adresses et attribue automatiquement les rôles. Elle ne supprime aucun compte Auth.
+6. Rechargez l’application ADMIN.
 
-2. Dans Supabase, ouvrez SQL Editor, créez une nouvelle requête, copiez le contenu du fichier
-   APP-ADMIN-SUPABASE-SETUP.sql (à la racine du ZIP), puis cliquez sur Run.
-
-3. Dans Supabase > Authentication > Users, créez ou vérifiez le compte :
-   contact.baktuselect.sarlu@gmail.com
-
-4. Copiez l’UUID de cet utilisateur. Dans SQL Editor, exécutez la commande INSERT commentée
-   à la fin du script SQL en remplaçant UUID_DE_L_ADMIN_APP par son véritable UUID.
-   Gardez l’adresse e-mail correspondant au compte Auth.
-
-5. Rechargez l’application ADMIN et connectez-vous.
-
-Important :
-- Le rôle ADMIN de l’application est distinct du rôle ADMIN du site internet.
-- Ne modifiez pas public.admin_users ni le SQL du site pour configurer cette application.
-- Le logo officiel principal est inclus. Les quatre fichiers de logos spécifiques aux branches
-  ne sont pas présents dans le ZIP source fourni ; les initiales des branches servent de repères
-  visuels temporaires sans inventer de nouveaux logos.
-- Les contenus sont enregistrés dans app_content. Leur affichage automatique dans l’application
-  CLIENT nécessite que l’application CLIENT lise cette table.
+IMPORTANT
+- Ne pas exécuter APP-ADMIN-SUPABASE-SETUP.sql ni APP-SUPABASE-SETUP.sql : ces scripts sont obsolètes.
+- Le Directeur général seul peut approuver/refuser les publications et gérer les comptes ADMIN.
+- L'administrateur secondaire peut soumettre du contenu, mais ne peut pas le publier.
+- La migration n'altère pas public.admin_users ni l'administration du site V22.
+- La suspension bloque l'accès aux données via RLS. La révocation globale des jetons Auth nécessite une fonction serveur séparée.

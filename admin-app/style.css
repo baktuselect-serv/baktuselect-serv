@@ -12,3 +12,27 @@
 .welcome .logo{width:124px;height:124px;max-height:none;object-fit:contain;border-radius:50%;padding:5px;border:2px solid var(--gold);background:#f5f0e5}
 
 .admin-control-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+
+
+/* Workflow d'approbation BAKTUS */
+.approval-panel { margin: 0 0 24px; }
+.workflow-status { display:inline-flex; margin-top:10px; padding:6px 10px; border-radius:999px; font-size:.76rem; font-weight:700; background:#edf0f3; color:#394653; }
+.status-pending_approval { background:#fff2d8; color:#80530a; }
+.status-published { background:#e2f3e9; color:#17623a; }
+.status-rejected { background:#fbe8e7; color:#9a2c25; }
+.status-archived { background:#ececec; color:#666; }
+.status-draft { background:#e9edf2; color:#485766; }
+.reject-reason { color:#9a2c25; font-size:.86rem; margin-top:8px; }
+.add-admin-form { margin:18px 0; padding:16px; border:1px solid #e2e6e9; border-radius:14px; background:#fafbfc; }
+.add-admin-form label { display:block; font-weight:700; margin-bottom:8px; }
+.add-admin-row { display:flex; gap:10px; align-items:center; }
+.add-admin-row input { flex:1; min-width:0; }
+.add-admin-form small { display:block; margin-top:8px; color:#66717c; }
+.admin-user-actions { display:flex; flex-wrap:wrap; gap:8px; }
+.admin-remove { border-color:#b9c0c7; }
+@media(max-width:620px) {
+ .add-admin-row { flex-direction:column; align-items:stretch; }
+ .add-admin-row .btn { width:100%; }
+ .admin-user { gap:12px; align-items:flex-start; }
+ .admin-user-actions { flex-direction:column; }
+}

@@ -42,8 +42,17 @@
     <button class="branch-tab" data-branch="services"><span class="branch-icon">S</span><span><b>BAKTUS ÉLECT SERVICES</b><small>Services et demandes</small></span></button>
     <button class="branch-tab" data-branch="digital"><span class="branch-icon">D</span><span><b>BAKTUS DIGITAL</b><small>Ressources numériques</small></span></button>
   </nav>
+  <section id="approvalPanel" class="admin-control approval-panel" hidden>
+    <div class="list-head"><div><div class="section-kicker">VALIDATION OBLIGATOIRE</div><h2>Publications en attente</h2><p class="admin-help">Seul le Directeur général peut approuver et rendre un contenu visible aux clients.</p></div><button class="btn btn-outline small-btn" id="refreshApprovals" type="button">Actualiser</button></div>
+    <div id="pendingItems" class="items"><div class="empty">Chargement des demandes…</div></div>
+  </section>
+  <section id="auditPanel" class="admin-control" hidden>
+    <div class="list-head"><div><div class="section-kicker">TRAÇABILITÉ</div><h2>Historique des actions ADMIN</h2><p class="admin-help">Journal des soumissions, validations, refus et changements d’accès.</p></div><button class="btn btn-outline small-btn" id="refreshAudit" type="button">Actualiser</button></div>
+    <div id="auditLog" class="admin-users-list"><div class="empty">Chargement du journal…</div></div>
+  </section>
   <section id="adminControl" class="admin-control" hidden>
-    <div class="list-head"><div><div class="section-kicker">CONTRÔLE DES ACCÈS</div><h2>Administrateurs de l’application</h2><p class="admin-help">Réservé au directeur général. La suspension bloque l’accès aux données de l’application.</p></div><div class="admin-control-actions"><button class="btn btn-danger small-btn" id="revokeOthers" type="button">Suspendre tous les autres accès</button><button class="btn btn-outline small-btn" id="refreshAdmins" type="button">Actualiser</button></div></div>
+    <div class="list-head"><div><div class="section-kicker">CONTRÔLE DES ACCÈS</div><h2>Administrateurs de l’application</h2><p class="admin-help">Réservé au Directeur général. La suspension bloque immédiatement l’accès aux données, sans supprimer le compte Auth.</p></div><div class="admin-control-actions"><button class="btn btn-danger small-btn" id="revokeOthers" type="button">Suspendre tous les autres accès</button><button class="btn btn-outline small-btn" id="refreshAdmins" type="button">Actualiser</button></div></div>
+    <form id="addAdminForm" class="add-admin-form"><label for="newAdminEmail">Ajouter un compte administrateur déjà créé dans Supabase Authentication</label><div class="add-admin-row"><input id="newAdminEmail" type="email" required placeholder="adresse@exemple.com"><button class="btn btn-gold" type="submit">Ajouter l’administrateur</button></div><small>Le compte doit d’abord exister dans Authentication → Users. Ce bouton ne crée pas de mot de passe.</small></form>
     <div id="adminUsersList" class="admin-users-list"><div class="empty">Chargement des administrateurs…</div></div>
   </section>
   <div class="workspace">
