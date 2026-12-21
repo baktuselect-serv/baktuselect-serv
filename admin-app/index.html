@@ -4,12 +4,12 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#101b2d"><meta name="description" content="Administration indépendante de l’application BAKTUS ÉLECT">
 <title>BAKTUS ÉLECT — Administration de l’application</title>
-<link rel="stylesheet" href="style.css"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="192x192" href="/baktuselect-serv/admin-app/icons/admin-192.png"><link rel="apple-touch-icon" href="/baktuselect-serv/admin-app/icons/admin-192.png">
+<link rel="stylesheet" href="style.css"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="192x192" href="icons/admin-192.png"><link rel="apple-touch-icon" href="icons/admin-192.png">
 </head>
 <body>
 <main class="shell">
 <section class="welcome" id="welcome">
-  <div class="brand"><img class="logo" src="/baktuselect-serv/admin-app/icons/admin-512.png" alt="Logo officiel BAKTUS ÉLECT"></div>
+  <div class="brand"><img class="logo" src="icons/admin-512.png" alt="Logo officiel BAKTUS ÉLECT"></div>
   <div class="eyebrow">APPLICATION ADMIN INDÉPENDANTE</div><div class="admin-shield" aria-hidden="true">♙<span>✓</span></div>
   <div class="welcome-step active" data-welcome="0">
     <h1>Bienvenue dans l’administration de BAKTUS ÉLECT</h1>
@@ -32,7 +32,7 @@
 </section>
 <section id="dashboard" class="dashboard panel">
   <header class="dash-head">
-    <div class="dash-brand"><img src="/baktuselect-serv/admin-app/icons/admin-192.png" alt="BAKTUS ÉLECT"><div><span>ESPACE DE GESTION</span><strong>BAKTUS ÉLECT</strong></div></div>
+    <div class="dash-brand"><img src="icons/admin-192.png" alt="BAKTUS ÉLECT"><div><span>ESPACE DE GESTION</span><strong>BAKTUS ÉLECT</strong></div></div>
     <div class="account"><span id="who"></span><button id="logout" class="btn btn-outline small-btn" type="button">Déconnexion</button></div>
   </header>
   <div class="dash-intro"><div><div class="section-kicker">TABLEAU DE BORD</div><h1>Gestion de l’application</h1><p>Choisissez une branche pour gérer ses contenus.</p></div><div class="total"><strong id="totalCount">0</strong><span>contenus enregistrés</span></div></div>
@@ -47,7 +47,7 @@
     <div id="pendingItems" class="items"><div class="empty">Chargement des demandes…</div></div>
   </section>
   <section id="auditPanel" class="admin-control" hidden>
-    <div class="list-head"><div><div class="section-kicker">TRAÇABILITÉ</div><h2>Historique des actions ADMIN</h2><p class="admin-help">Journal des soumissions, validations, refus et changements d’accès.</p></div><button class="btn btn-outline small-btn" id="refreshAudit" type="button">Actualiser</button></div>
+    <div class="list-head"><div><div class="section-kicker">TRAÇABILITÉ</div><h2>Historique des actions ADMIN</h2><p class="admin-help">Journal complet : connexions, déconnexions, auteurs, dates, heures et modifications avec les valeurs avant/après. Visible uniquement par le Directeur général.</p></div><button class="btn btn-outline small-btn" id="refreshAudit" type="button">Actualiser</button></div>
     <div id="auditLog" class="admin-users-list"><div class="empty">Chargement du journal…</div></div>
   </section>
   <section id="adminControl" class="admin-control" hidden>

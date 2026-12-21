@@ -90,7 +90,16 @@ $("#revokeOthers")?.addEventListener("click",async()=>{
  await loadAdmins();alert("Traitement des suspensions terminé. Les jetons Auth ne sont pas supprimés par cette action.");
 });
 
-async function logout(){clearInterval(adminCheckTimer);await client?.auth.signOut();$("#loginForm").reset();showPanel("login")}
+async function recordAdminEvent(action){
+ try{
+  await client.rpc("record_app_admin_event",{p_action:action,p_details:{user_agent:navigator.userAgent,language:navigator.language||null,time_zone:Intl.DateTimeFormat().resolvedOptions().timeZone||null,screen:`${screen.width}x${screen.height}`}});
+ }catch(error){console.warn("Journal ADMIN :",error);}
+}
+async function logout(){
+ clearInterval(adminCheckTimer);
+ if(currentAdmin){await recordAdminEvent("logout");}
+ await client?.auth.signOut();currentAdmin=null;isGeneralAdmin=false;$("#loginForm").reset();showPanel("login");
+}
 $("#logout").addEventListener("click",logout);
 function setBranch(branch){currentBranch=branch;document.querySelectorAll(".branch-tab").forEach(b=>b.classList.toggle("active",b.dataset.branch===branch));$("#branchTitle").textContent=branchNames[branch];resetForm();loadItems()}
 document.querySelectorAll(".branch-tab").forEach(b=>b.addEventListener("click",()=>setBranch(b.dataset.branch)));
@@ -133,11 +142,21 @@ $("#refreshApprovals")?.addEventListener("click",loadPendingApprovals);
 async function loadAudit(){
  if(!isGeneralAdmin)return;
  const holder=$("#auditLog");holder.innerHTML='<div class="empty">Chargement…</div>';
- const {data,error}=await client.from("app_admin_audit").select("id,actor_id,action,target_type,target_id,details,created_at").order("created_at",{ascending:false}).limit(30);
+ const {data,error}=await client.from("app_admin_audit").select("id,actor_id,actor_email,action,target_type,target_id,details,created_at").order("created_at",{ascending:false}).limit(100);
  if(error){holder.innerHTML='<div class="empty">Journal indisponible. Vérifiez les droits de lecture.</div>';return;}
  if(!data?.length){holder.innerHTML='<div class="empty">Aucune action enregistrée pour le moment.</div>';return;}
- const labels={submit_content:"Soumission d’un contenu",approve_content:"Publication approuvée",reject_content:"Publication refusée",archive_content:"Contenu archivé",add_admin:"Administrateur ajouté",suspend_admin:"Accès administrateur suspendu",reactivate_admin:"Accès administrateur réactivé",remove_admin_access:"Droits administrateur retirés"};
- holder.innerHTML=data.map(a=>`<article class="admin-user"><div><strong>${esc(labels[a.action]||a.action)}</strong><small>${esc(a.target_type||"")}${a.target_id?" · "+esc(a.target_id):""}</small><span class="admin-state">${esc(a.created_at?new Date(a.created_at).toLocaleString("fr-FR"):"Date inconnue")}</span></div></article>`).join("");
+ const labels={login_success:"Connexion administrateur",logout:"Déconnexion administrateur",content_created:"Création de contenu",content_modified:"Modification de contenu",content_deleted:"Suppression de contenu",submit_content:"Soumission pour validation",approve_content:"Publication approuvée",reject_content:"Publication refusée",archive_content:"Contenu archivé",add_admin:"Administrateur ajouté",suspend_admin:"Accès administrateur suspendu",reactivate_admin:"Accès administrateur réactivé",remove_admin_access:"Droits administrateur retirés"};
+ holder.innerHTML=data.map(a=>{
+  const d=a.details||{};const before=d.before||null,after=d.after||null;
+  const details=[];
+  if(d.title)details.push(`Titre : ${d.title}`);
+  if(after?.title)details.push(`Titre : ${after.title}`);
+  if(d.branch||after?.branch)details.push(`Branche : ${d.branch||after.branch}`);
+  if(d.user_agent)details.push(`Appareil/navigateur : ${d.user_agent}`);
+  if(d.time_zone)details.push(`Fuseau : ${d.time_zone}`);
+  if(before&&after){const changed=Object.keys(after).filter(k=>JSON.stringify(before[k])!==JSON.stringify(after[k])&& !["updated_at"].includes(k));if(changed.length)details.push(`Champs modifiés : ${changed.join(", ")}`);}
+  return `<article class="admin-user"><div><strong>${esc(labels[a.action]||a.action)}</strong><small>Compte : ${esc(a.actor_email||a.actor_id||"Inconnu")} · ${esc(a.target_type||"")}${a.target_id?" · "+esc(a.target_id):""}</small><span class="admin-state">${esc(a.created_at?new Date(a.created_at).toLocaleString("fr-FR",{dateStyle:"full",timeStyle:"medium"}):"Date inconnue")}</span>${details.length?`<small>${details.map(esc).join(" · ")}</small>`:""}</div></article>`;
+ }).join("");
 }
 $("#refreshAudit")?.addEventListener("click",loadAudit);
 async function approveItem(id){
