@@ -24,15 +24,15 @@
     }
     return data;
   }
-  function saveSession(session) {
-    try { localStorage.setItem(STORAGE, JSON.stringify(session)); } catch (_) {}
+  function saveSession(session, storageKey = STORAGE) {
+    try { localStorage.setItem(storageKey, JSON.stringify(session)); } catch (_) {}
     return session;
   }
-  function readSession() {
-    try { return JSON.parse(localStorage.getItem(STORAGE) || 'null'); } catch (_) { return null; }
+  function readSession(storageKey = STORAGE) {
+    try { return JSON.parse(localStorage.getItem(storageKey) || 'null'); } catch (_) { return null; }
   }
-  function clearSession() { try { localStorage.removeItem(STORAGE); } catch (_) {} }
-  function auth() {
+  function clearSession(storageKey = STORAGE) { try { localStorage.removeItem(storageKey); } catch (_) {} }
+  function auth(storageKey = STORAGE) {
     return {
       async signUp({ email, password, options = {} }) {
         try {
@@ -40,7 +40,7 @@
             method: 'POST', headers: headers(),
             body: JSON.stringify({ email, password, data: options.data || {} })
           });
-          if (data?.access_token) saveSession(data);
+          if (data?.access_token) saveSession(data, storageKey);
           return { data: { user: data?.user || data, session: data?.access_token ? data : null }, error: null };
         } catch (error) { return { data: { user: null, session: null }, error }; }
       },
@@ -49,18 +49,18 @@
           const data = await request(base() + '/auth/v1/token?grant_type=password', {
             method: 'POST', headers: headers(), body: JSON.stringify({ email, password })
           });
-          if (data?.access_token) saveSession(data);
+          if (data?.access_token) saveSession(data, storageKey);
           return { data: { user: data?.user || null, session: data || null }, error: null };
         } catch (error) { return { data: { user: null, session: null }, error }; }
       },
-      async getSession() { return { data: { session: readSession() }, error: null }; },
+      async getSession() { return { data: { session: readSession(storageKey) }, error: null }; },
       async setSession(session) {
         try {
           if (!session?.access_token || !session?.refresh_token) throw new Error('Le lien de récupération est incomplet ou expiré.');
           const user = session.user || await request(base() + '/auth/v1/user', {
             method: 'GET', headers: headers(session.access_token)
           });
-          const saved = saveSession({ ...session, user });
+          const saved = saveSession({ ...session, user }, storageKey);
           return { data: { session: saved, user }, error: null };
         } catch (error) { return { data: { session: null, user: null }, error }; }
       },
@@ -69,22 +69,22 @@
       },
       async updateUser(attributes) {
         try {
-          const session = readSession();
+          const session = readSession(storageKey);
           if (!session?.access_token) throw new Error('Votre session a expiré. Connectez-vous à nouveau.');
           const user = await request(base() + '/auth/v1/user', {
             method: 'PUT', headers: headers(session.access_token), body: JSON.stringify(attributes)
           });
           const updated = { ...session, user };
-          saveSession(updated);
+          saveSession(updated, storageKey);
           return { data: { user }, error: null };
         } catch (error) { return { data: { user: null }, error }; }
       },
       async signOut() {
-        const session = readSession();
+        const session = readSession(storageKey);
         try {
           if (session?.access_token) await request(base() + '/auth/v1/logout', { method: 'POST', headers: headers(session.access_token) });
         } catch (_) {}
-        clearSession();
+        clearSession(storageKey);
         return { error: null };
       },
       async resetPasswordForEmail(email, { redirectTo } = {}) {
@@ -100,7 +100,7 @@
       }
     };
   }
-  function builder(table) {
+  function builder(table, storageKey = STORAGE) {
     let op = 'select', body = null, filters = [], orderSpec = null, limitN = null, selectSpec = '*';
     const b = {
       select(s = '*') { op = 'select'; selectSpec = s; return b; },
@@ -113,7 +113,7 @@
       catch(reject) { return b.exec().catch(reject); },
       async exec() {
         try {
-          const session = readSession();
+          const session = readSession(storageKey);
           const access = session?.access_token;
           let url = base() + '/rest/v1/' + encodeURIComponent(table);
           const qs = [];
@@ -135,13 +135,14 @@
     };
     return b;
   }
-  function createClient() {
+  function createClient(_url, _anonKey, options = {}) {
+    const storageKey = options?.auth?.storageKey || STORAGE;
     return {
-      auth: auth(),
-      from: table => builder(table),
+      auth: auth(storageKey),
+      from: table => builder(table, storageKey),
       async rpc(name, args = {}) {
         try {
-          const session = readSession();
+          const session = readSession(storageKey);
           const data = await request(base() + '/rest/v1/rpc/' + encodeURIComponent(name), {
             method: 'POST', headers: headers(session?.access_token), body: JSON.stringify(args || {})
           });
