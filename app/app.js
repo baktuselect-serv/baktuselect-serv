@@ -93,6 +93,27 @@ document.addEventListener('click', e => {
   b.setAttribute('aria-pressed', String(show));
 });
 
+async function isAdminAccount(user) {
+  if (!user || !client) return false;
+  const { data, error } = await client.rpc('is_app_admin');
+  if (error) {
+    console.error('Vérification du rôle ADMIN impossible :', error);
+    throw new Error('Vérification du compte impossible. Réessayez dans un instant.');
+  }
+  return data === true;
+}
+
+async function showClientOrRejectAdmin(user, messageTarget = '#loginMsg') {
+  if (await isAdminAccount(user)) {
+    await client.auth.signOut();
+    backWelcome();
+    note(messageTarget, 'Ce compte est réservé à BAKTUS ADMIN. Ouvrez l’application ADMIN pour vous connecter.');
+    return false;
+  }
+  paintAccount(user);
+  return true;
+}
+
 function paintAccount(user) {
   const meta = user?.user_metadata || {};
   renderProfilePhoto(meta.avatar_url || '');
@@ -160,7 +181,7 @@ $('#signupForm').addEventListener('submit', async e => {
     renderPasswordRules();
 
     if (data.session && data.user) {
-      paintAccount(data.user);
+      await showClientOrRejectAdmin(data.user, '#signupMsg');
     } else {
       note('#signupMsg', 'Compte créé. Consultez votre Gmail pour confirmer votre adresse.', true);
       showPanel('login');
@@ -182,7 +203,7 @@ $('#loginForm').addEventListener('submit', async e => {
     });
     if (error) throw error;
     form.reset();
-    paintAccount(data.user);
+    await showClientOrRejectAdmin(data.user);
   });
 });
 
@@ -266,6 +287,11 @@ function renderProfilePhoto(url) {
   const img = $('#profilePhoto');
   const fallback = $('#profileInitials');
   if (!img || !fallback) return;
+  img.onerror = () => {
+    img.removeAttribute('src');
+    img.classList.remove('visible');
+    fallback.classList.remove('hidden');
+  };
   if (url) {
     img.src = url;
     img.classList.add('visible');
@@ -389,7 +415,7 @@ function escapeHtml(value) { return String(value ?? '').replace(/[&<>"']/g, c =>
     if (error) throw error;
 
     if (data.session?.user) {
-      paintAccount(data.session.user);
+      await showClientOrRejectAdmin(data.session.user);
     } else {
       backWelcome();
     }
